@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/capturas/portada.png" alt="YaComí on three phones: progress, today and the barcode scanner" width="100%">
+  <img src="docs/capturas/en/portada.png" alt="YaComí on three phones: progress, today and the barcode scanner" width="100%">
 </p>
 
 <p align="center">
@@ -43,12 +43,12 @@ The demo opens in **guest mode**: no sign-up, a month of made-up example data, a
 
 | Today | Add a meal | Barcode scanner |
 |:---:|:---:|:---:|
-| <img src="docs/capturas/hoy.png" alt="Today: calories, macros and today's meals" width="250"> | <img src="docs/capturas/anadir.png" alt="Add a meal: pick a moment and how to log it" width="250"> | <img src="docs/capturas/escaner.png" alt="A scanned product with its values per 100 g" width="250"> |
+| <img src="docs/capturas/en/hoy.png" alt="Today: calories, macros and today's meals" width="250"> | <img src="docs/capturas/en/anadir.png" alt="Add a meal: pick a moment and how to log it" width="250"> | <img src="docs/capturas/en/escaner.png" alt="A scanned product with its values per 100 g" width="250"> |
 | **Progress** | **Diary** | **Dishes** |
-| <img src="docs/capturas/progreso.png" alt="Weight trend, weekly pace and goal" width="250"> | <img src="docs/capturas/diario.png" alt="Daily totals, coloured by goal" width="250"> | <img src="docs/capturas/plato.png" alt="Editing a dish with its ingredients" width="250"> |
+| <img src="docs/capturas/en/progreso.png" alt="Weight trend, weekly pace and goal" width="250"> | <img src="docs/capturas/en/diario.png" alt="Daily totals, coloured by goal" width="250"> | <img src="docs/capturas/en/plato.png" alt="Editing a dish with its ingredients" width="250"> |
 
 <p align="center">
-  <img src="docs/capturas/escritorio-progreso.png" alt="Progress on desktop with the weight chart and weekly calories" width="100%">
+  <img src="docs/capturas/en/escritorio-progreso.png" alt="Progress on desktop with the weight chart and weekly calories" width="100%">
 </p>
 
 > Every screenshot uses the made-up data from guest mode.

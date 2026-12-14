@@ -5,6 +5,7 @@ import type { Categoria } from '../lib/tipos'
 import { useCarga } from '../lib/useCarga'
 import { Icono } from '../componentes/Icono'
 import { ListaDia } from '../componentes/ListaDia'
+import { SelectorIdioma } from '../componentes/SelectorIdioma'
 import { Resumen } from '../componentes/Resumen'
 
 export function Hoy({
@@ -35,7 +36,10 @@ export function Hoy({
     <div className="pantalla rejilla-dia">
       <div className="columna-resumen">
         <header className="cabecera-hoy">
-          <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="logo-cabecera" />
+          <div className="cabecera-izquierda">
+            <SelectorIdioma />
+            <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="logo-cabecera" />
+          </div>
           {datos && datos.racha > 0 && (
             <span className="racha" title={t('Días seguidos apuntando')}>
               <Icono nombre="llama" tamano={16} />

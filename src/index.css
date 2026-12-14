@@ -87,6 +87,17 @@ h1, h2, h3, p { margin: 0; }
 .pantalla { padding-top: calc(20px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 12px; }
 .cabecera-hoy { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .logo-cabecera { height: 30px; width: auto; }
+.cabecera-izquierda { display: flex; align-items: center; gap: 12px; }
+.selector-idioma { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #fff; }
+.selector-idioma button {
+  display: grid; place-items: center; width: 40px; height: 34px; padding: 0;
+  border: 0; border-radius: 999px; background: none; cursor: pointer;
+}
+.selector-idioma svg { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); opacity: .7; transition: opacity .15s; }
+.selector-idioma button[aria-pressed='true'] { background: var(--crema); box-shadow: inset 0 0 0 2px var(--petroleo); }
+.selector-idioma button[aria-pressed='true'] svg,
+.selector-idioma button:hover svg { opacity: 1; }
+.selector-idioma button:focus-visible { outline: 2px solid var(--mandarina); outline-offset: 2px; }
 .racha {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 12px; border-radius: 999px; background: var(--tarjeta);
@@ -370,7 +381,7 @@ h1, h2, h3, p { margin: 0; }
   .contenido { padding: 32px 48px 64px; max-width: 1320px; width: 100%; }
   .pantalla { max-width: 880px; }
   .logo-cabecera { display: none; }
-  .cabecera-hoy { min-height: 0; justify-content: flex-end; }
+  .cabecera-hoy { min-height: 0; }
   .aviso-zona { left: 240px; bottom: 32px; }
   .hoja-fondo { align-items: center; }
   .hoja { border-radius: 28px; }

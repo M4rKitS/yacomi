@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { cargarObjetivos, guardarObjetivos } from '../lib/datos'
 import { empezarDeCero, hayAnterior, ponerEjemplo, recuperarAnterior } from '../lib/datosInvitado'
 import { leerNumero } from '../lib/formato'
-import { idioma, ponerIdioma, t } from '../lib/idioma'
+import { t } from '../lib/idioma'
 import type { Objetivos } from '../lib/tipos'
 import { useCarga } from '../lib/useCarga'
 
@@ -133,18 +133,6 @@ export function Perfil({
           )}
         </section>
       )}
-
-      <section className="tarjeta seccion">
-        <h2 className="subtitulo">{t('Idioma')}</h2>
-        <div className="segmentos" role="group" aria-label={t('Idioma')}>
-          <button type="button" lang="es" aria-pressed={idioma === 'es'} onClick={() => ponerIdioma('es')}>
-            Español
-          </button>
-          <button type="button" lang="en" aria-pressed={idioma === 'en'} onClick={() => ponerIdioma('en')}>
-            English
-          </button>
-        </div>
-      </section>
 
       <button type="button" className="boton-secundario" onClick={onSalir}>
         {email == null ? t('Salir del modo invitado') : t('Cerrar sesión')}

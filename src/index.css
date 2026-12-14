@@ -87,17 +87,25 @@ h1, h2, h3, p { margin: 0; }
 .pantalla { padding-top: calc(20px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 12px; }
 .cabecera-hoy { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .logo-cabecera { height: 30px; width: auto; }
-.cabecera-izquierda { display: flex; align-items: center; gap: 12px; }
-.selector-idioma { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #fff; }
-.selector-idioma button {
-  display: grid; place-items: center; width: 40px; height: 34px; padding: 0;
-  border: 0; border-radius: 999px; background: none; cursor: pointer;
+.cabecera-derecha { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.interruptor-idioma {
+  position: relative; flex: none; width: 76px; height: 40px; padding: 0;
+  border: 0; border-radius: 999px; background: var(--petroleo); cursor: pointer;
 }
-.selector-idioma svg { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); opacity: .7; transition: opacity .15s; }
-.selector-idioma button[aria-pressed='true'] { background: var(--crema); box-shadow: inset 0 0 0 2px var(--petroleo); }
-.selector-idioma button[aria-pressed='true'] svg,
-.selector-idioma button:hover svg { opacity: 1; }
-.selector-idioma button:focus-visible { outline: 2px solid var(--mandarina); outline-offset: 2px; }
+.interruptor-fondo {
+  position: absolute; top: 50%; width: 20px; height: 14px; margin-top: -7px;
+  border-radius: 3px; overflow: hidden; opacity: .55;
+}
+.interruptor-fondo.es { left: 11px; }
+.interruptor-fondo.en { right: 11px; }
+.interruptor-fondo svg, .interruptor-bola svg { display: block; width: 100%; height: 100%; }
+.interruptor-bola {
+  position: absolute; top: 4px; left: 4px; width: 32px; height: 32px;
+  border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--crema), 0 2px 6px rgb(0 0 0 / .25);
+  transition: transform .22s cubic-bezier(.3, .7, .4, 1);
+}
+.interruptor-idioma[aria-checked='true'] .interruptor-bola { transform: translateX(36px); }
+.interruptor-idioma:focus-visible { outline: 2px solid var(--mandarina); outline-offset: 3px; }
 .racha {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 12px; border-radius: 999px; background: var(--tarjeta);

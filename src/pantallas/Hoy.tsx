@@ -36,16 +36,16 @@ export function Hoy({
     <div className="pantalla rejilla-dia">
       <div className="columna-resumen">
         <header className="cabecera-hoy">
-          <div className="cabecera-izquierda">
+          <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="logo-cabecera" />
+          <div className="cabecera-derecha">
+            {datos && datos.racha > 0 && (
+              <span className="racha" title={t('Días seguidos apuntando')}>
+                <Icono nombre="llama" tamano={16} />
+                {tn(datos.racha, '{n} día', '{n} días')}
+              </span>
+            )}
             <SelectorIdioma />
-            <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="logo-cabecera" />
           </div>
-          {datos && datos.racha > 0 && (
-            <span className="racha" title={t('Días seguidos apuntando')}>
-              <Icono nombre="llama" tamano={16} />
-              {tn(datos.racha, '{n} día', '{n} días')}
-            </span>
-          )}
         </header>
         <p className="fecha">{fechaLarga(dia)}</p>
         <h1 className="titulo">{t('¿Ya comiste?')}</h1>

@@ -1,9 +1,10 @@
-import { idioma, ponerIdioma, t, type Idioma } from '../lib/idioma'
+import { useState } from 'react'
+import { enIngles, ponerIdioma } from '../lib/idioma'
 
 /** Bandera de España sin escudo: a este tamaño no se distinguiría. */
 function BanderaEspana() {
   return (
-    <svg viewBox="0 0 24 16" aria-hidden="true">
+    <svg viewBox="0 0 24 16" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="24" height="16" fill="#AA151B" />
       <rect y="4" width="24" height="8" fill="#F1BF00" />
     </svg>
@@ -20,7 +21,7 @@ function BanderaEEUU() {
     for (let col = 0; col < 5; col++)
       estrellas.push(<circle key={`${fila}-${col}`} cx={1.2 + col * 2.05 + (fila % 2) * 0.5} cy={1.15 + fila * 1.9} r="0.42" fill="#fff" />)
   return (
-    <svg viewBox="0 0 24 16" aria-hidden="true">
+    <svg viewBox="0 0 24 16" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="24" height="16" fill="#fff" />
       {franjas}
       <rect width="11" height={(7 * 16) / 13} fill="#3C3B6E" />
@@ -29,27 +30,33 @@ function BanderaEEUU() {
   )
 }
 
-const OPCIONES: { id: Idioma; nombre: string; Bandera: () => React.JSX.Element }[] = [
-  { id: 'es', nombre: 'Español', Bandera: BanderaEspana },
-  { id: 'en', nombre: 'English', Bandera: BanderaEEUU },
-]
-
+/**
+ * Interruptor de idioma: a la izquierda (apagado) castellano, a la derecha (encendido) inglés.
+ * La bola lleva la bandera del idioma activo y se desliza antes de recargar la app en el otro idioma.
+ */
 export function SelectorIdioma() {
+  const [ingles, setIngles] = useState(enIngles)
+
+  function cambiar() {
+    const siguiente = !ingles
+    setIngles(siguiente)
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.setTimeout(() => ponerIdioma(siguiente ? 'en' : 'es'), reducido ? 0 : 220)
+  }
+
   return (
-    <div className="selector-idioma" role="group" aria-label={t('Idioma')}>
-      {OPCIONES.map(({ id, nombre, Bandera }) => (
-        <button
-          key={id}
-          type="button"
-          lang={id}
-          title={nombre}
-          aria-label={nombre}
-          aria-pressed={idioma === id}
-          onClick={() => ponerIdioma(id)}
-        >
-          <Bandera />
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      className="interruptor-idioma"
+      aria-checked={ingles}
+      aria-label="English"
+      title={ingles ? 'English → Español' : 'Español → English'}
+      onClick={cambiar}
+    >
+      <span className="interruptor-fondo es"><BanderaEspana /></span>
+      <span className="interruptor-fondo en"><BanderaEEUU /></span>
+      <span className="interruptor-bola">{ingles ? <BanderaEEUU /> : <BanderaEspana />}</span>
+    </button>
   )
 }

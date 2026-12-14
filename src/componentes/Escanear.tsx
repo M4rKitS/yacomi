@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { guardarAlimento, racion } from '../lib/datos'
 import { candidatos, codigoValido, normalizarCodigo } from '../lib/ean'
-import { gramos, kcal, leerNumero } from '../lib/formato'
+import { gramos, kcal, leerNumero, textoNumero } from '../lib/formato'
+import { t } from '../lib/idioma'
 import { esInvitado } from '../lib/invitado'
 import { leerEtiqueta, prepararFoto } from '../lib/ia'
 import type { Alimento, NuevaComida } from '../lib/tipos'
@@ -14,7 +15,7 @@ type Estado =
   | { paso: 'buscando'; codigo: string }
   | { paso: 'ficha'; codigo: string; alimento: Alimento | null; aviso: string | null }
 
-const texto = (n: number | null | undefined) => (n == null ? '' : String(n).replace('.', ','))
+const texto = textoNumero
 
 export function Escanear({
   alimentos,
@@ -55,13 +56,17 @@ export function Escanear({
         alimento: null,
         aviso: p
           ? p.kcal_100g == null || p.protein_100g == null
-            ? `${fuente} conoce el producto, pero le faltan datos. ${esInvitado() ? 'Complétalos con la etiqueta.' : 'Haz una foto a la tabla nutricional o complétalos.'}`
-            : `Datos de ${fuente}. Revísalos con la etiqueta antes de guardar.`
+            ? esInvitado()
+              ? t('{fuente} conoce el producto, pero le faltan datos. Complétalos con la etiqueta.', { fuente: fuente ?? '' })
+              : t('{fuente} conoce el producto, pero le faltan datos. Haz una foto a la tabla nutricional o complétalos.', { fuente: fuente ?? '' })
+            : t('Datos de {fuente}. Revísalos con la etiqueta antes de guardar.', { fuente: fuente ?? '' })
           : incompleta
-            ? `Alguna base de datos no ha respondido. Vuelve a escanear en un momento o ${esInvitado() ? 'copia los datos de la etiqueta' : 'haz una foto a la tabla nutricional'}.`
+            ? esInvitado()
+              ? t('Alguna base de datos no ha respondido. Vuelve a escanear en un momento o copia los datos de la etiqueta.')
+              : t('Alguna base de datos no ha respondido. Vuelve a escanear en un momento o haz una foto a la tabla nutricional.')
             : esInvitado()
-              ? 'Este código no está en la base de datos. Copia los valores de la etiqueta.'
-              : 'Este código no está en las bases de datos. Haz una foto a la tabla nutricional, o sube una captura de otra app, y se rellena sola.',
+              ? t('Este código no está en la base de datos. Copia los valores de la etiqueta.')
+              : t('Este código no está en las bases de datos. Haz una foto a la tabla nutricional, o sube una captura de otra app, y se rellena sola.'),
       })
     } catch (e) {
       setError((e as Error).message)
@@ -89,8 +94,8 @@ export function Escanear({
       setEstado({
         ...estado,
         aviso: raro
-          ? 'Leído de la foto, pero las calorías no cuadran con el resto. Compáralo con la etiqueta.'
-          : 'Leído de la foto. Compáralo con la etiqueta antes de guardar.',
+          ? t('Leído de la foto, pero las calorías no cuadran con el resto. Compáralo con la etiqueta.')
+          : t('Leído de la foto. Compáralo con la etiqueta antes de guardar.'),
       })
     } catch (err) {
       setError((err as Error).message)
@@ -108,15 +113,15 @@ export function Escanear({
           onSubmit={(e) => {
             e.preventDefault()
             if (codigoValido(manual)) buscar(manual)
-            else setError('Ese código no es correcto. Revisa las cifras.')
+            else setError(t('Ese código no es correcto. Revisa las cifras.'))
           }}
         >
           <label className="campo">
-            <span>O escribe el código</span>
-            <input inputMode="numeric" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="Ej. 6408430000258" />
+            <span>{t('O escribe el código')}</span>
+            <input inputMode="numeric" value={manual} onChange={(e) => setManual(e.target.value)} placeholder={t('Ej. {codigo}', { codigo: '6408430000258' })} />
           </label>
           <button type="submit" className="boton-secundario" disabled={manual.replace(/\D/g, '').length < 8}>
-            Buscar
+            {t('Buscar')}
           </button>
         </form>
         {error && <p className="error" role="alert">{error}</p>}
@@ -124,7 +129,7 @@ export function Escanear({
     )
   }
 
-  if (estado.paso === 'buscando') return <p className="cargando">Buscando {estado.codigo}…</p>
+  if (estado.paso === 'buscando') return <p className="cargando">{t('Buscando {codigo}…', { codigo: estado.codigo })}</p>
 
   const leidos = {
     kcal_100g: leerNumero(valores.k),
@@ -138,7 +143,7 @@ export function Escanear({
   async function anadir(e: FormEvent) {
     e.preventDefault()
     if (estado.paso !== 'ficha' || !r || !n || leidos.kcal_100g == null) return
-    if (!nombre.trim()) return setError('Ponle un nombre.')
+    if (!nombre.trim()) return setError(t('Ponle un nombre.'))
     setError(null)
     try {
       // Si el producto es nuevo o lo has corregido, se guarda en tu despensa con su código
@@ -178,16 +183,16 @@ export function Escanear({
   return (
     <form className="formulario" onSubmit={anadir}>
       <button type="button" className="enlace-atras" onClick={() => setEstado({ paso: 'camara' })}>
-        <Icono nombre="atras" tamano={18} /> Escanear otro
+        <Icono nombre="atras" tamano={18} /> {t('Escanear otro')}
       </button>
       {estado.alimento ? (
-        <p className="aviso-suave">Ya lo tenías en tu despensa.</p>
+        <p className="aviso-suave">{t('Ya lo tenías en tu despensa.')}</p>
       ) : (
         estado.aviso && <p className="aviso-suave">{estado.aviso}</p>
       )}
       {!estado.alimento && !esInvitado() && (
         <label className={`boton-secundario foto-etiqueta${leyendo ? ' ocupado' : ''}`}>
-          <Icono nombre="camara" tamano={18} /> {leyendo ? 'Leyendo la etiqueta…' : 'Foto o captura de la tabla'}
+          <Icono nombre="camara" tamano={18} /> {leyendo ? t('Leyendo la etiqueta…') : t('Foto o captura de la tabla')}
           <input
             type="file"
             accept="image/*"
@@ -200,38 +205,38 @@ export function Escanear({
         </label>
       )}
       <label className="campo">
-        <span>Nombre</span>
+        <span>{t('Nombre')}</span>
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} />
       </label>
-      <p className="fila-detalle">Valores por 100 g · código {estado.codigo}</p>
+      <p className="fila-detalle">{t('Valores por 100 g · código {codigo}', { codigo: estado.codigo })}</p>
       <div className="campos-fila">
         <label className="campo">
-          <span>Calorías</span>
+          <span>{t('Calorías')}</span>
           <input inputMode="decimal" value={valores.k} onChange={(e) => setValores({ ...valores, k: e.target.value })} />
         </label>
         <label className="campo">
-          <span>Proteína (g)</span>
+          <span>{t('Proteína (g)')}</span>
           <input inputMode="decimal" value={valores.p} onChange={(e) => setValores({ ...valores, p: e.target.value })} />
         </label>
         <label className="campo">
-          <span>Carbohidratos (g)</span>
+          <span>{t('Carbohidratos (g)')}</span>
           <input inputMode="decimal" value={valores.c} onChange={(e) => setValores({ ...valores, c: e.target.value })} />
         </label>
         <label className="campo">
-          <span>Grasas (g)</span>
+          <span>{t('Grasas (g)')}</span>
           <input inputMode="decimal" value={valores.f} onChange={(e) => setValores({ ...valores, f: e.target.value })} />
         </label>
       </div>
       <label className="campo">
-        <span>Gramos que te comes</span>
+        <span>{t('Gramos que te comes')}</span>
         <input inputMode="decimal" value={g} onChange={(e) => setG(e.target.value)} />
       </label>
       <p className="resumen-racion" aria-live="polite">
-        {r ? `${kcal(r.kcal)} kcal · ${gramos(r.protein)} g proteína` : 'Faltan las calorías o los gramos'}
+        {r ? `${kcal(r.kcal)} kcal · ${t('{n} g proteína', { n: gramos(r.protein) })}` : t('Faltan las calorías o los gramos')}
       </p>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" className="boton-principal ancho" disabled={!r || guardando || leyendo}>
-        {guardando ? 'Añadiendo…' : estado.alimento ? 'Añadir' : 'Guardar en la despensa y añadir'}
+        {guardando ? t('Añadiendo…') : estado.alimento ? t('Añadir') : t('Guardar en la despensa y añadir')}
       </button>
     </form>
   )
@@ -266,7 +271,7 @@ function Camara({ onCodigo }: { onCodigo: (codigo: string) => void }) {
 
     ;(async () => {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador no deja usar la cámara aquí.')
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error(t('Este navegador no deja usar la cámara aquí.'))
         // Sin pedir tamaño, el navegador da 640×480 y los códigos pequeños no se leen
         flujo = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -306,8 +311,8 @@ function Camara({ onCodigo }: { onCodigo: (codigo: string) => void }) {
         const err = e as Error
         setFallo(
           err.name === 'NotAllowedError'
-            ? 'No hay permiso para la cámara. Actívalo en los ajustes del navegador o escribe el código.'
-            : err.message || 'No se ha podido abrir la cámara.',
+            ? t('No hay permiso para la cámara. Actívalo en los ajustes del navegador o escribe el código.')
+            : err.message || t('No se ha podido abrir la cámara.'),
         )
       }
     })()
@@ -325,9 +330,9 @@ function Camara({ onCodigo }: { onCodigo: (codigo: string) => void }) {
         <p className="camara-fallo">{fallo}</p>
       ) : (
         <>
-          <video ref={video} playsInline muted aria-label="Vista de la cámara" />
+          <video ref={video} playsInline muted aria-label={t('Vista de la cámara')} />
           <span className="camara-marco" aria-hidden="true" />
-          <p className="camara-texto">Apunta al código de barras</p>
+          <p className="camara-texto">{t('Apunta al código de barras')}</p>
         </>
       )}
     </div>

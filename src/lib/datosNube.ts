@@ -1,4 +1,5 @@
 import { OBJETIVOS_POR_DEFECTO } from './calculos'
+import { t } from './idioma'
 import { supabase } from './supabase'
 import type { Alimento, Comida, Medida, NuevaComida, Objetivos, Peso, Plato, ResumenDia } from './tipos'
 
@@ -72,7 +73,7 @@ export async function guardarAlimento(a: Omit<Alimento, 'id'> & { id?: string })
 
 export async function borrarAlimento(id: string) {
   const r = await supabase.from('foods').delete().eq('id', id)
-  if (r.error?.code === '23503') throw new Error('Este alimento está en algún plato. Quítalo del plato antes de borrarlo.')
+  if (r.error?.code === '23503') throw new Error(t('Este alimento está en algún plato. Quítalo del plato antes de borrarlo.'))
   comprobar(r)
 }
 
@@ -90,7 +91,7 @@ export async function corregirComidasDeAlimento(id: string): Promise<number> {
 async function miId() {
   const { data } = await supabase.auth.getSession()
   const id = data.session?.user.id
-  if (!id) throw new Error('No hay sesión iniciada')
+  if (!id) throw new Error(t('No hay sesión iniciada'))
   return id
 }
 

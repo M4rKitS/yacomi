@@ -1,8 +1,11 @@
 import { racion } from './calculos'
 import { hoyISO, sumarDias } from './formato'
+import { idioma, t } from './idioma'
 import type { Alimento, Categoria, Comida, Medida, Objetivos, Peso } from './tipos'
 
 export interface DatosInvitado {
+  /** Idioma en que se crearon los datos de ejemplo */
+  idioma?: string
   /** false mientras sean los datos de ejemplo o vacíos tal cual, sin nada apuntado por la persona */
   tocado?: boolean
   objetivos: Objetivos | null
@@ -69,7 +72,7 @@ const DIAS: Parte[][] = [
 export function crearEjemplo(): DatosInvitado {
   const alimentos: Alimento[] = ALIMENTOS.map(([, name, kcal_100g, protein_100g, carbs_100g, fat_100g]) => ({
     id: crypto.randomUUID(),
-    name,
+    name: t(name),
     kcal_100g,
     protein_100g,
     carbs_100g,
@@ -120,6 +123,7 @@ export function crearEjemplo(): DatosInvitado {
     })
 
   return {
+    idioma,
     tocado: false,
     objetivos: {
       kcal_min: 1900,
@@ -135,7 +139,7 @@ export function crearEjemplo(): DatosInvitado {
     platos: [
       {
         id: crypto.randomUUID(),
-        name: 'Pollo con arroz y brócoli',
+        name: t('Pollo con arroz y brócoli'),
         items: [['pollo', 180], ['arroz', 220], ['brocoli', 150], ['aceite', 10]].map(([k, g]) => ({
           food_id: de(k as string).id,
           grams: g as number,
@@ -143,7 +147,7 @@ export function crearEjemplo(): DatosInvitado {
       },
       {
         id: crypto.randomUUID(),
-        name: 'Gachas de avena con plátano',
+        name: t('Gachas de avena con plátano'),
         items: [['avena', 60], ['leche', 250], ['platano', 120]].map(([k, g]) => ({ food_id: de(k as string).id, grams: g as number })),
       },
     ],

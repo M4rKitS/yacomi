@@ -1,10 +1,11 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { fechaCorta, hoyISO, kcal, sumarDias } from '../lib/formato'
 import { useAncho } from '../lib/useAncho'
+import { locale, t } from '../lib/idioma'
 import type { Objetivos, ResumenDia } from '../lib/tipos'
 
 const M = { arriba: 40, abajo: 28, lados: 8 }
-const INICIAL = new Intl.DateTimeFormat('es-ES', { weekday: 'narrow' })
+const INICIAL = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
 
 type Periodo = 7 | 30
 
@@ -30,7 +31,7 @@ export function GraficaCalorias({ resumen, objetivos }: { resumen: ResumenDia[];
   const conDatos = valores.filter((v) => v > 0)
   const media = conDatos.length ? conDatos.reduce((s, v) => s + v, 0) / conDatos.length : 0
   const enRango = conDatos.filter((v) => v >= objetivos.kcal_min && v <= objetivos.kcal_max).length
-  const etiqueta = valores[sel] ? `${kcal(valores[sel])} kcal` : 'sin datos'
+  const etiqueta = valores[sel] ? `${kcal(valores[sel])} kcal` : t('sin datos')
   const anchoEtiqueta = etiqueta.length * 7.6 + 22
   const ex = Math.min(Math.max(cx(sel) - anchoEtiqueta / 2, 0), ANCHO - anchoEtiqueta)
 
@@ -44,17 +45,17 @@ export function GraficaCalorias({ resumen, objetivos }: { resumen: ResumenDia[];
   return (
     <section className="tarjeta seccion">
       <div className="titulo-con-accion">
-        <h2 className="subtitulo">Calorías</h2>
-        <div className="segmentos" role="group" aria-label="Periodo">
+        <h2 className="subtitulo">{t('Calorías')}</h2>
+        <div className="segmentos" role="group" aria-label={t('Periodo')}>
           {([7, 30] as const).map((p) => (
             <button key={p} type="button" aria-pressed={periodo === p} onClick={() => setPeriodo(p)}>
-              {p === 7 ? 'Semana' : 'Mes'}
+              {p === 7 ? t('Semana') : t('Mes')}
             </button>
           ))}
         </div>
       </div>
       <p className="fila-detalle">
-        Media {kcal(media)} kcal · {enRango} de {conDatos.length} días en tu rango
+        {t('Media {k} kcal · {a} de {b} días en tu rango', { k: kcal(media), a: enRango, b: conDatos.length })}
       </p>
 
       <figure className="grafica-marco" ref={marco}>
@@ -64,7 +65,7 @@ export function GraficaCalorias({ resumen, objetivos }: { resumen: ResumenDia[];
           role="img"
           tabIndex={0}
           onKeyDown={alTeclado}
-          aria-label={`Calorías de los últimos ${periodo} días, media ${kcal(media)} kcal. Usa las flechas para recorrer los días.`}
+          aria-label={t('Calorías de los últimos {n} días, media {k} kcal. Usa las flechas para recorrer los días.', { n: periodo, k: kcal(media) })}
         >
           <rect
             x={0}
@@ -103,8 +104,8 @@ export function GraficaCalorias({ resumen, objetivos }: { resumen: ResumenDia[];
           </g>
         </svg>
         <figcaption className="grafica-detalle" aria-live="polite">
-          <strong>{fechaCorta(dias[sel])}</strong> · {valores[sel] ? `${kcal(valores[sel])} kcal` : 'sin comidas apuntadas'} ·
-          la franja es tu rango de{' '}
+          <strong>{fechaCorta(dias[sel])}</strong> · {valores[sel] ? `${kcal(valores[sel])} kcal` : t('sin comidas apuntadas')} ·{' '}
+          {t('la franja es tu rango de')}{' '}
           <span className="sin-corte">{kcal(objetivos.kcal_min)}–{kcal(objetivos.kcal_max)}</span>
         </figcaption>
       </figure>

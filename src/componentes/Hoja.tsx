@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { t } from '../lib/idioma'
 import { Icono } from './Icono'
 
 /** Panel que sube desde abajo en el móvil y se centra en el escritorio. */
@@ -46,7 +47,7 @@ export function Hoja({
       >
         <header className="hoja-cabecera">
           <h2>{titulo}</h2>
-          <button type="button" className="boton-icono" onClick={onCerrar} aria-label="Cerrar">
+          <button type="button" className="boton-icono" onClick={onCerrar} aria-label={t('Cerrar')}>
             <Icono nombre="cerrar" />
           </button>
         </header>

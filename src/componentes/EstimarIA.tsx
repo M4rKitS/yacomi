@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { gramos, kcal, leerNumero } from '../lib/formato'
+import { t, tn } from '../lib/idioma'
 import { estimarConIA, prepararFoto, type AlimentoEstimado } from '../lib/ia'
 import type { NuevaComida } from '../lib/tipos'
 import { Icono } from './Icono'
@@ -25,7 +26,7 @@ export function EstimarIA({ guardando, onGuardar }: { guardando: boolean; onGuar
     setError(null)
     try {
       const r = await estimarConIA(texto, foto && { tipo: foto.tipo, datos: foto.datos })
-      if (r.alimentos.length === 0) throw new Error('No he sabido separar esa comida. Descríbela con algo más de detalle.')
+      if (r.alimentos.length === 0) throw new Error(t('No he sabido separar esa comida. Descríbela con algo más de detalle.'))
       setFilas(r.alimentos.map((a) => ({ ...a, texto: String(Math.round(a.gramos)), incluido: true })))
       setNota(r.nota)
     } catch (err) {
@@ -70,7 +71,7 @@ export function EstimarIA({ guardando, onGuardar }: { guardando: boolean; onGuar
     return (
       <div className="formulario">
         <button type="button" className="enlace-atras" onClick={() => setFilas(null)}>
-          <Icono nombre="atras" tamano={18} /> Cambiar la descripción
+          <Icono nombre="atras" tamano={18} /> {t('Cambiar la descripción')}
         </button>
         {nota && <p className="aviso-suave">{nota}</p>}
         <ul className="ingredientes">
@@ -79,20 +80,20 @@ export function EstimarIA({ guardando, onGuardar }: { guardando: boolean; onGuar
               <input
                 type="checkbox"
                 checked={f.incluido}
-                aria-label={`Incluir ${f.nombre}`}
+                aria-label={t('Incluir {nombre}', { nombre: f.nombre })}
                 onChange={() => setFilas(filas.map((x, m) => (m === n ? { ...x, incluido: !x.incluido } : x)))}
               />
               <span className="fila-texto">
                 <span className="fila-nombre">{f.nombre}</span>
                 <span className="fila-detalle">
-                  {kcal(Math.round(f.kcal))} kcal · {gramos(Math.round(f.proteina))} g prot.
+                  {kcal(Math.round(f.kcal))} kcal · {t('{n} g prot.', { n: gramos(Math.round(f.proteina)) })}
                 </span>
               </span>
               <label className="gramos-ingrediente">
                 <input
                   inputMode="decimal"
                   value={f.texto}
-                  aria-label={`Gramos de ${f.nombre}`}
+                  aria-label={t('Gramos de {nombre}', { nombre: f.nombre })}
                   onChange={(e) => setFilas(filas.map((x, m) => (m === n ? { ...x, texto: e.target.value } : x)))}
                 />
                 <span>g</span>
@@ -101,11 +102,11 @@ export function EstimarIA({ guardando, onGuardar }: { guardando: boolean; onGuar
           ))}
         </ul>
         <p className="resumen-racion" aria-live="polite">
-          {kcal(Math.round(total.kcal))} kcal · {gramos(Math.round(total.p))} g proteína
+          {kcal(Math.round(total.kcal))} kcal · {t('{n} g proteína', { n: gramos(Math.round(total.p)) })}
         </p>
-        <p className="fila-detalle">Es una estimación: revisa los gramos. Cada alimento se apunta por separado.</p>
+        <p className="fila-detalle">{t('Es una estimación: revisa los gramos. Cada alimento se apunta por separado.')}</p>
         <button type="button" className="boton-principal ancho" disabled={elegidas.length === 0 || guardando} onClick={guardar}>
-          {guardando ? 'Añadiendo…' : `Añadir ${elegidas.length === 1 ? '1 alimento' : `${elegidas.length} alimentos`}`}
+          {guardando ? t('Añadiendo…') : tn(elegidas.length, 'Añadir 1 alimento', 'Añadir {n} alimentos')}
         </button>
       </div>
     )
@@ -114,26 +115,26 @@ export function EstimarIA({ guardando, onGuardar }: { guardando: boolean; onGuar
   return (
     <form className="formulario" onSubmit={estimar}>
       <label className="campo">
-        <span>Qué has comido</span>
+        <span>{t('Qué has comido')}</span>
         <textarea
           rows={3}
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="Ej. un plato de lentejas con chorizo, una barra de pan pequeña y una manzana"
+          placeholder={t('Ej. un plato de lentejas con chorizo, una barra de pan pequeña y una manzana')}
           autoFocus
         />
       </label>
       <div className="foto-ia">
         {foto ? (
           <>
-            <img src={foto.url} alt="Foto de la comida" />
+            <img src={foto.url} alt={t('Foto de la comida')} />
             <button type="button" className="boton-secundario" onClick={() => setFoto(null)}>
-              Quitar foto
+              {t('Quitar foto')}
             </button>
           </>
         ) : (
           <label className="boton-secundario">
-            <Icono nombre="escaner" tamano={18} /> Añadir foto (opcional)
+            <Icono nombre="escaner" tamano={18} /> {t('Añadir foto (opcional)')}
             <input
               type="file"
               accept="image/*"
@@ -149,7 +150,7 @@ export function EstimarIA({ guardando, onGuardar }: { guardando: boolean; onGuar
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="submit" className="boton-principal ancho" disabled={pensando || (!texto.trim() && !foto)}>
-        <Icono nombre="chispa" tamano={18} /> {pensando ? 'Estimando…' : 'Estimar'}
+        <Icono nombre="chispa" tamano={18} /> {pensando ? t('Estimando…') : t('Estimar')}
       </button>
     </form>
   )

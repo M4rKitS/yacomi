@@ -1,3 +1,4 @@
+import { idioma, t } from './idioma'
 import { esInvitado } from './invitado'
 import { supabase } from './supabase'
 
@@ -14,18 +15,18 @@ export type Estimacion = { alimentos: AlimentoEstimado[]; nota: string }
 
 /** Llama al servidor propio (que guarda la clave de la IA) con la sesión del usuario. */
 async function llamar<T>(ruta: string, init: RequestInit = {}): Promise<T> {
-  if (esInvitado()) throw new Error('Esto no está disponible en el modo invitado.')
+  if (esInvitado()) throw new Error(t('Esto no está disponible en el modo invitado.'))
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
-  if (!token) throw new Error('Tu sesión ha caducado. Vuelve a entrar.')
+  if (!token) throw new Error(t('Tu sesión ha caducado. Vuelve a entrar.'))
   let r: Response
   try {
-    r = await fetch(ruta, { ...init, headers: { ...init.headers, authorization: `Bearer ${token}` } })
+    r = await fetch(ruta, { ...init, headers: { ...init.headers, authorization: `Bearer ${token}`, 'x-idioma': idioma } })
   } catch {
-    throw new Error('Sin conexión. Prueba otra vez.')
+    throw new Error(t('Sin conexión. Prueba otra vez.'))
   }
   const cuerpo = await r.json().catch(() => null)
-  if (!r.ok) throw new Error(cuerpo?.error ?? (r.status === 404 ? 'Esto solo funciona en la web publicada.' : `Error ${r.status}`))
+  if (!r.ok) throw new Error(cuerpo?.error ?? (r.status === 404 ? t('Esto solo funciona en la web publicada.') : `Error ${r.status}`))
   return cuerpo as T
 }
 

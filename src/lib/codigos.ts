@@ -1,6 +1,7 @@
 import { BarcodeDetector, prepareZXingModule } from 'barcode-detector/ponyfill'
 import urlWasm from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import { llamar } from './ia'
+import { enIngles, t } from './idioma'
 import { esInvitado } from './invitado'
 
 // El lector se sirve desde la propia app, no desde un CDN
@@ -24,22 +25,23 @@ const redondear = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ?
 
 /** Open Food Facts (mundial). Devuelve null si no lo conocen. */
 async function enOpenFoodFacts(codigo: string): Promise<ProductoEncontrado | null> {
-  const campos = 'product_name,product_name_es,product_name_fi,brands,nutriments'
+  const campos = 'product_name,product_name_es,product_name_en,product_name_fi,brands,nutriments'
   const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(codigo)}.json?fields=${campos}`, {
     signal: AbortSignal.timeout(8000),
   })
   if (r.status === 404) return null
-  if (!r.ok) throw new Error('Open Food Facts no responde.')
+  if (!r.ok) throw new Error(t('Open Food Facts no responde.'))
   const d = await r.json()
   if (d.status !== 1 || !d.product) return null
   const p = d.product
   const n = p.nutriments ?? {}
   const kcal = n['energy-kcal_100g'] ?? (typeof n.energy_100g === 'number' ? n.energy_100g / 4.184 : null)
-  const nombre = [p.product_name_es || p.product_name || p.product_name_fi, p.brands?.split(',')[0]]
+  const preferido = enIngles ? p.product_name_en : p.product_name_es
+  const nombre = [preferido || p.product_name || p.product_name_fi, p.brands?.split(',')[0]]
     .filter(Boolean)
     .join(' · ')
   return {
-    nombre: nombre || `Producto ${codigo}`,
+    nombre: nombre || t('Producto {codigo}', { codigo }),
     kcal_100g: redondear(kcal),
     protein_100g: redondear(n.proteins_100g),
     carbs_100g: redondear(n.carbohydrates_100g),

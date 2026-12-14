@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 import type { PuntoPeso } from '../lib/tendencia'
 import { fechaCorta, gramos } from '../lib/formato'
 import { useAncho } from '../lib/useAncho'
+import { t } from '../lib/idioma'
 
 const M = { arriba: 44, derecha: 20, abajo: 30, izquierda: 40 }
 
@@ -48,9 +49,9 @@ export function GraficaPeso({ puntos, objetivo }: { puntos: PuntoPeso[]; objetiv
   useEffect(() => setSel(puntos.length - 1), [puntos.length])
   if (puntos.length === 0) return null
 
-  const t = puntos.map((p) => Date.parse(p.dia))
-  const t0 = t[0]
-  const t1 = Math.max(t.at(-1)!, t0 + 86_400_000)
+  const ms = puntos.map((p) => Date.parse(p.dia))
+  const t0 = ms[0]
+  const t1 = Math.max(ms.at(-1)!, t0 + 86_400_000)
   const valores = puntos.map((p) => p.peso)
   const verObjetivo = objetivo != null && objetivo >= Math.min(...valores) - 3
   if (verObjetivo) valores.push(objetivo!)
@@ -59,7 +60,7 @@ export function GraficaPeso({ puntos, objetivo }: { puntos: PuntoPeso[]; objetiv
 
   const x = (ms: number) => M.izquierda + ((ms - t0) / (t1 - t0)) * (ANCHO - M.izquierda - M.derecha)
   const y = (kg: number) => M.arriba + ((max - kg) / (max - min)) * (ALTO - M.arriba - M.abajo)
-  const xs = t.map(x)
+  const xs = ms.map(x)
   const ys = puntos.map((p) => y(p.peso))
   const curva = curvaMonotona(xs, ys)
   const base = ALTO - M.abajo
@@ -88,7 +89,7 @@ export function GraficaPeso({ puntos, objetivo }: { puntos: PuntoPeso[]; objetiv
         role="img"
         tabIndex={0}
         onKeyDown={alTeclado}
-        aria-label={`Peso de ${fechaCorta(puntos[0].dia)} a ${fechaCorta(puntos.at(-1)!.dia)}. Usa las flechas para recorrer las pesadas.`}
+        aria-label={t('Peso de {a} a {b}. Usa las flechas para recorrer las pesadas.', { a: fechaCorta(puntos[0].dia), b: fechaCorta(puntos.at(-1)!.dia) })}
       >
         <defs>
           <linearGradient id={idGradiente} x1="0" x2="0" y1="0" y2="1">
@@ -110,7 +111,7 @@ export function GraficaPeso({ puntos, objetivo }: { puntos: PuntoPeso[]; objetiv
           <g>
             <line x1={M.izquierda} x2={ANCHO - M.derecha} y1={y(objetivo!)} y2={y(objetivo!)} className="grafica-objetivo" />
             <text x={ANCHO - M.derecha} y={y(objetivo!) - 8} className="grafica-eje objetivo" textAnchor="end">
-              objetivo {gramos(objetivo!)}
+              {t('objetivo {n}', { n: gramos(objetivo!) })}
             </text>
           </g>
         )}
@@ -157,7 +158,7 @@ export function GraficaPeso({ puntos, objetivo }: { puntos: PuntoPeso[]; objetiv
         </text>
       </svg>
       <figcaption className="grafica-detalle" aria-live="polite">
-        <strong>{fechaCorta(p.dia)}</strong> · pesaste {gramos(p.peso)} kg · tendencia {gramos(Math.round(p.tendencia * 10) / 10)} kg
+        <strong>{fechaCorta(p.dia)}</strong> · {t('pesaste {a} kg · tendencia {b} kg', { a: gramos(p.peso), b: gramos(Math.round(p.tendencia * 10) / 10) })}
       </figcaption>
     </figure>
   )

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { actualizarComida, borrarComida, racion } from '../lib/datos'
-import { gramos, kcal, leerNumero } from '../lib/formato'
+import { gramos, kcal, leerNumero, nombreCategoria, textoNumero } from '../lib/formato'
+import { t } from '../lib/idioma'
 import { CATEGORIAS, type Categoria, type Comida } from '../lib/tipos'
 import { Hoja } from './Hoja'
 
@@ -15,9 +16,9 @@ export function EditarComida({
 }) {
   const porPeso = comida.kcal_100g != null && comida.grams != null
   const [categoria, setCategoria] = useState<Categoria>(comida.category)
-  const [g, setG] = useState(String(comida.grams ?? ''))
+  const [g, setG] = useState(textoNumero(comida.grams))
   const [k, setK] = useState(String(comida.kcal))
-  const [p, setP] = useState(String(comida.protein))
+  const [p, setP] = useState(textoNumero(comida.protein))
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,11 +41,11 @@ export function EditarComida({
     setError(null)
     let cambios
     if (porPeso) {
-      if (!vista || !nuevosGramos) return setError('Escribe los gramos.')
+      if (!vista || !nuevosGramos) return setError(t('Escribe los gramos.'))
       cambios = { category: categoria, grams: nuevosGramos, ...vista }
     } else {
       const nk = leerNumero(k)
-      if (nk == null) return setError('Escribe las calorías.')
+      if (nk == null) return setError(t('Escribe las calorías.'))
       cambios = { category: categoria, kcal: Math.round(nk), protein: leerNumero(p) ?? 0 }
     }
     setGuardando(true)
@@ -58,7 +59,7 @@ export function EditarComida({
   }
 
   async function borrar() {
-    if (!window.confirm(`¿Borrar «${comida.name}» de este día?`)) return
+    if (!window.confirm(t('¿Borrar «{nombre}» de este día?', { nombre: comida.name }))) return
     setGuardando(true)
     try {
       await borrarComida(comida.id)
@@ -73,11 +74,11 @@ export function EditarComida({
     <Hoja titulo={comida.name} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         <fieldset className="chips">
-          <legend>Momento</legend>
+          <legend>{t('Momento')}</legend>
           {CATEGORIAS.map((c) => (
             <label key={c} className="chip">
               <input type="radio" name="cat" checked={categoria === c} onChange={() => setCategoria(c)} />
-              {c}
+              {nombreCategoria(c)}
             </label>
           ))}
         </fieldset>
@@ -85,21 +86,21 @@ export function EditarComida({
         {porPeso ? (
           <>
             <label className="campo">
-              <span>Gramos</span>
+              <span>{t('Gramos')}</span>
               <input inputMode="decimal" value={g} onChange={(e) => setG(e.target.value)} autoFocus />
             </label>
             <p className="resumen-racion" aria-live="polite">
-              {vista ? `${kcal(vista.kcal)} kcal · ${gramos(vista.protein)} g proteína` : '—'}
+              {vista ? `${kcal(vista.kcal)} kcal · ${t('{n} g proteína', { n: gramos(vista.protein) })}` : '—'}
             </p>
           </>
         ) : (
           <div className="campos-fila">
             <label className="campo">
-              <span>Calorías</span>
+              <span>{t('Calorías')}</span>
               <input inputMode="numeric" value={k} onChange={(e) => setK(e.target.value)} autoFocus />
             </label>
             <label className="campo">
-              <span>Proteína (g)</span>
+              <span>{t('Proteína (g)')}</span>
               <input inputMode="decimal" value={p} onChange={(e) => setP(e.target.value)} />
             </label>
           </div>
@@ -109,10 +110,10 @@ export function EditarComida({
 
         <div className="acciones">
           <button type="button" className="boton-peligro" onClick={borrar} disabled={guardando}>
-            Borrar
+            {t('Borrar')}
           </button>
           <button type="submit" className="boton-principal" disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Guardar'}
+            {guardando ? t('Guardando…') : t('Guardar')}
           </button>
         </div>
       </form>

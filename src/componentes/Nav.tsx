@@ -1,3 +1,4 @@
+import { t } from '../lib/idioma'
 import { Icono, type NombreIcono } from './Icono'
 
 export const SECCIONES = [
@@ -12,7 +13,7 @@ export type Seccion = (typeof SECCIONES)[number]['id']
 
 export function Nav({ actual, onIr, onAnadir }: { actual: Seccion; onIr: (s: Seccion) => void; onAnadir: () => void }) {
   return (
-    <nav className="nav" aria-label="Secciones">
+    <nav className="nav" aria-label={t('Secciones')}>
       <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="nav-logo" />
       <ul className="nav-lista">
         {SECCIONES.map((s) => (
@@ -27,14 +28,14 @@ export function Nav({ actual, onIr, onAnadir }: { actual: Seccion; onIr: (s: Sec
               }}
             >
               <Icono nombre={s.id} />
-              <span>{s.nombre}</span>
+              <span>{t(s.nombre)}</span>
             </a>
           </li>
         ))}
       </ul>
-      <button type="button" className="nav-mas" onClick={onAnadir} aria-label="Añadir comida">
+      <button type="button" className="nav-mas" onClick={onAnadir} aria-label={t('Añadir comida')}>
         <Icono nombre="mas" tamano={28} />
-        <span className="nav-mas-texto">Añadir comida</span>
+        <span className="nav-mas-texto">{t('Añadir comida')}</span>
       </button>
     </nav>
   )

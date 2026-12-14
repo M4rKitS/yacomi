@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { borrarPlato, cargarAlimentos, cargarPlatos, guardarPlato, totalesPlato } from '../lib/datos'
-import { gramos, kcal, leerNumero } from '../lib/formato'
+import { gramos, kcal, leerNumero, textoNumero } from '../lib/formato'
+import { t, tn } from '../lib/idioma'
 import type { Alimento, Plato } from '../lib/tipos'
 import { useCarga } from '../lib/useCarga'
 import { Deslizable } from '../componentes/Deslizable'
@@ -15,7 +16,7 @@ export function Platos({ version, onCambio }: { version: number; onCambio: () =>
   const [fallo, setFallo] = useState<string | null>(null)
 
   async function borrar(p: Plato) {
-    if (!window.confirm(`¿Borrar el plato «${p.name}»? Las comidas que ya apuntaste se quedan como están.`)) return
+    if (!window.confirm(t('¿Borrar el plato «{nombre}»? Las comidas que ya apuntaste se quedan como están.', { nombre: p.name }))) return
     try {
       await borrarPlato(p.id)
       onCambio()
@@ -27,34 +28,33 @@ export function Platos({ version, onCambio }: { version: number; onCambio: () =>
   return (
     <>
       <div className="titulo-con-accion">
-        <p className="fecha">{datos ? `${datos[0].length} ${datos[0].length === 1 ? 'plato' : 'platos'} · totales por plato` : ' '}</p>
+        <p className="fecha">{datos ? tn(datos[0].length, '{n} plato · totales por plato', '{n} platos · totales por plato') : ' '}</p>
         <button type="button" className="boton-principal" onClick={() => setEditando('nuevo')}>
-          <Icono nombre="mas" tamano={18} /> Nuevo
+          <Icono nombre="mas" tamano={18} /> {t('Nuevo')}
         </button>
       </div>
       {(error || fallo) && <p className="error" role="alert">{error ?? fallo}</p>}
-      {!datos && !error && <p className="cargando">Cargando…</p>}
+      {!datos && !error && <p className="cargando">{t('Cargando…')}</p>}
       {datos && datos[0].length === 0 && (
         <p className="vacio">
-          Aún no tienes platos. Crea uno con sus ingredientes (por ejemplo, tu desayuno de siempre) y luego añádelo de un
-          toque desde el botón +.
+          {t('Aún no tienes platos. Crea uno con sus ingredientes (por ejemplo, tu desayuno de siempre) y luego añádelo de un toque desde el botón +.')}
         </p>
       )}
       {datos && datos[0].length > 0 && (
         <ul className="filas tarjeta">
           {datos[0].map((p) => {
-            const t = totalesPlato(p)
+            const tot = totalesPlato(p)
             return (
               <li key={p.id}>
                 <Deslizable etiqueta={p.name} onEditar={() => setEditando(p)} onBorrar={() => borrar(p)}>
                   <span className="fila-texto">
                     <span className="fila-nombre">{p.name}</span>
                     <span className="fila-detalle">
-                      {p.items.length} {p.items.length === 1 ? 'ingrediente' : 'ingredientes'} · {gramos(t.grams)} g ·{' '}
-                      {gramos(Math.round(t.protein))} g proteína
+                      {tn(p.items.length, '{n} ingrediente', '{n} ingredientes')} · {gramos(tot.grams)} g ·{' '}
+                      {t('{n} g proteína', { n: gramos(Math.round(tot.protein)) })}
                     </span>
                   </span>
-                  <span className="fila-kcal">{kcal(t.kcal)}</span>
+                  <span className="fila-kcal">{kcal(tot.kcal)}</span>
                 </Deslizable>
               </li>
             )
@@ -89,14 +89,14 @@ function EditarPlato({
   onGuardado: () => void
 }) {
   const [nombre, setNombre] = useState(plato?.name ?? '')
-  const [items, setItems] = useState(() => plato?.items.map((i) => ({ food: i.food, texto: String(i.grams).replace('.', ',') })) ?? [])
+  const [items, setItems] = useState(() => plato?.items.map((i) => ({ food: i.food, texto: textoNumero(i.grams) })) ?? [])
   const [buscando, setBuscando] = useState(!plato)
   const [busqueda, setBusqueda] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
 
   const leidos = items.map((i) => ({ food: i.food, grams: leerNumero(i.texto) ?? 0 }))
-  const t = totalesPlato({ id: '', name: '', items: leidos.filter((i) => i.grams > 0) })
+  const tot = totalesPlato({ id: '', name: '', items: leidos.filter((i) => i.grams > 0) })
 
   const resultados = useMemo(() => {
     const q = normalizar(busqueda.trim())
@@ -106,9 +106,9 @@ function EditarPlato({
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
-    if (!nombre.trim()) return setError('Ponle un nombre al plato.')
+    if (!nombre.trim()) return setError(t('Ponle un nombre al plato.'))
     const validos = leidos.filter((i) => i.grams > 0)
-    if (validos.length === 0) return setError('Añade al menos un ingrediente con sus gramos.')
+    if (validos.length === 0) return setError(t('Añade al menos un ingrediente con sus gramos.'))
     setGuardando(true)
     setError(null)
     try {
@@ -125,22 +125,22 @@ function EditarPlato({
   }
 
   return (
-    <Hoja titulo={plato ? 'Editar plato' : 'Nuevo plato'} onCerrar={onCerrar}>
+    <Hoja titulo={plato ? t('Editar plato') : t('Nuevo plato')} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         <label className="campo">
-          <span>Nombre del plato</span>
+          <span>{t('Nombre del plato')}</span>
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus={!plato} />
         </label>
 
         <div className="totales-plato" aria-live="polite">
           <span>
-            <strong>{kcal(t.kcal)}</strong> kcal
+            <strong>{kcal(tot.kcal)}</strong> kcal
           </span>
           <span>
-            <strong>{gramos(Math.round(t.protein))}</strong> g proteína
+            <strong>{gramos(Math.round(tot.protein))}</strong> {t('g proteína')}
           </span>
           <span>
-            <strong>{gramos(t.grams)}</strong> g en total
+            <strong>{gramos(tot.grams)}</strong> {t('g en total')}
           </span>
         </div>
 
@@ -158,7 +158,7 @@ function EditarPlato({
                   <input
                     inputMode="decimal"
                     value={i.texto}
-                    aria-label={`Gramos de ${i.food.name}`}
+                    aria-label={t('Gramos de {nombre}', { nombre: i.food.name })}
                     onChange={(e) => setItems(items.map((x, m) => (m === n ? { ...x, texto: e.target.value } : x)))}
                   />
                   <span>g</span>
@@ -166,7 +166,7 @@ function EditarPlato({
                 <button
                   type="button"
                   className="boton-icono"
-                  aria-label={`Quitar ${i.food.name}`}
+                  aria-label={t('Quitar {nombre}', { nombre: i.food.name })}
                   onClick={() => setItems(items.filter((_, m) => m !== n))}
                 >
                   <Icono nombre="cerrar" tamano={18} />
@@ -182,8 +182,8 @@ function EditarPlato({
               <Icono nombre="buscar" tamano={18} />
               <input
                 type="search"
-                placeholder="Buscar ingrediente"
-                aria-label="Buscar ingrediente"
+                placeholder={t('Buscar ingrediente')}
+                aria-label={t('Buscar ingrediente')}
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
               />
@@ -212,13 +212,13 @@ function EditarPlato({
           </div>
         ) : (
           <button type="button" className="hueco" onClick={() => setBuscando(true)}>
-            <Icono nombre="mas" tamano={16} /> Añadir ingrediente
+            <Icono nombre="mas" tamano={16} /> {t('Añadir ingrediente')}
           </button>
         )}
 
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="boton-principal ancho" disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Guardar plato'}
+          {guardando ? t('Guardando…') : t('Guardar plato')}
         </button>
       </form>
     </Hoja>

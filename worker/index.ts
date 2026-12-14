@@ -48,6 +48,19 @@ Si la descripción da cantidades, respétalas. Si no, usa raciones normales de E
 Nombres cortos y en castellano, como en una etiqueta: «Arroz blanco cocido», «Pechuga de pollo a la plancha».
 En «nota» escribe una frase corta con la suposición más importante que has hecho (por ejemplo, el tamaño de la ración o el aceite), o deja la nota vacía si no hay ninguna.`
 
+const SISTEMA_EN = `You are a nutritionist estimating what someone ate from a short description in English (sometimes with a photo).
+Split the meal into its main foods or ingredients. For each one give the grams they most likely ate and its kcal, protein, carbohydrates and fat in grams for that amount (not per 100 g).
+If the description gives amounts, respect them. If not, use normal portions. Use values from standard food composition tables (USDA, BEDCA).
+Keep names short and in English, as on a label: "Cooked white rice", "Grilled chicken breast". Use these JSON keys as given, even though they are in Spanish: nombre = name, gramos = grams, proteina = protein, carbohidratos = carbohydrates, grasas = fat.
+In "nota" write one short sentence in English with the most important assumption you made (for example the portion size or the oil), or leave it empty if there is none.`
+
+/** Mensajes del servidor en el idioma de la app, que llega en la cabecera x-idioma. */
+type Tr = (es: string, en: string) => string
+const traductor =
+  (req: Request): Tr =>
+  (es, en) =>
+    req.headers.get('x-idioma') === 'en' ? en : es
+
 const json = (cuerpo: unknown, status = 200) =>
   new Response(JSON.stringify(cuerpo), { status, headers: { 'content-type': 'application/json; charset=utf-8' } })
 
@@ -71,8 +84,8 @@ const parteFoto = (f?: Foto | null) =>
     : null
 
 /** Pide a Gemini una respuesta con el esquema dado. Devuelve el objeto ya leído o la respuesta de error. */
-async function gemini(env: Env, sistema: string, partes: unknown[], esquema: unknown): Promise<{ ok: unknown } | { error: Response }> {
-  if (!env.GEMINI_API_KEY) return { error: json({ error: 'Falta la clave de la IA en el servidor.' }, 503) }
+async function gemini(env: Env, tr: Tr, sistema: string, partes: unknown[], esquema: unknown): Promise<{ ok: unknown } | { error: Response }> {
+  if (!env.GEMINI_API_KEY) return { error: json({ error: tr('Falta la clave de la IA en el servidor.', 'The AI key is missing on the server.') }, 503) }
   const cuerpo = JSON.stringify({
     system_instruction: { parts: [{ text: sistema }] },
     contents: [{ role: 'user', parts: partes }],
@@ -94,31 +107,33 @@ async function gemini(env: Env, sistema: string, partes: unknown[], esquema: unk
   if (!r || !r.ok) {
     const s = r?.status ?? 0
     console.log('gemini', s, await r?.text())
-    if (s === 429) return { error: json({ error: 'Has llegado al límite gratuito de la IA por ahora. Prueba en un rato.' }, 429) }
+    if (s === 429) return { error: json({ error: tr('Has llegado al límite gratuito de la IA por ahora. Prueba en un rato.', "You've hit the AI's free limit for now. Try again in a while.") }, 429) }
     if (s === 402)
-      return { error: json({ error: 'El proyecto de Google de la clave no tiene saldo. Usa una clave de un proyecto sin facturación.' }, 503) }
-    if (s === 400 || s === 401 || s === 403) return { error: json({ error: 'La clave de la IA no es válida o no tiene permiso.' }, 503) }
-    return { error: json({ error: `La IA ha fallado (${s}). Prueba otra vez.` }, 502) }
+      return { error: json({ error: tr('El proyecto de Google de la clave no tiene saldo. Usa una clave de un proyecto sin facturación.', "The key's Google project has no credit. Use a key from a project without billing.") }, 503) }
+    if (s === 400 || s === 401 || s === 403) return { error: json({ error: tr('La clave de la IA no es válida o no tiene permiso.', "The AI key isn't valid or lacks permission.") }, 503) }
+    return { error: json({ error: tr(`La IA ha fallado (${s}). Prueba otra vez.`, `The AI failed (${s}). Please try again.`) }, 502) }
   }
   const datos = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
   const salida = datos.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? ''
   try {
     return { ok: JSON.parse(salida) }
   } catch {
-    return { error: json({ error: 'La IA no ha devuelto una respuesta válida. Prueba otra vez.' }, 502) }
+    return { error: json({ error: tr('La IA no ha devuelto una respuesta válida. Prueba otra vez.', "The AI didn't return a valid answer. Please try again.") }, 502) }
   }
 }
 
 async function estimar(req: Request, env: Env): Promise<Response> {
+  const tr = traductor(req)
+  const ingles = req.headers.get('x-idioma') === 'en'
   const { texto, imagen } = (await req.json()) as { texto?: string; imagen?: Foto }
   const descripcion = (texto ?? '').trim().slice(0, 1500)
-  if (!descripcion && !imagen) return json({ error: 'Describe lo que has comido.' }, 400)
+  if (!descripcion && !imagen) return json({ error: tr('Describe lo que has comido.', 'Describe what you ate.') }, 400)
   const foto = parteFoto(imagen)
-  const partes = [...(foto ? [foto] : []), { text: descripcion || 'Estima lo que hay en la foto.' }]
-  const r = await gemini(env, SISTEMA, partes, ESQUEMA)
+  const partes = [...(foto ? [foto] : []), { text: descripcion || tr('Estima lo que hay en la foto.', 'Estimate what is in the photo.') }]
+  const r = await gemini(env, tr, ingles ? SISTEMA_EN : SISTEMA, partes, ESQUEMA)
   if ('error' in r) return r.error
   const estimacion = validar(r.ok)
-  if (!estimacion) return json({ error: 'La IA no ha devuelto una estimación válida. Prueba otra vez.' }, 502)
+  if (!estimacion) return json({ error: tr('La IA no ha devuelto una estimación válida. Prueba otra vez.', "The AI didn't return a valid estimate. Please try again.") }, 502)
   return json(estimacion)
 }
 
@@ -136,10 +151,11 @@ const ESQUEMA_ETIQUETA = {
 }
 
 async function etiqueta(req: Request, env: Env): Promise<Response> {
+  const tr = traductor(req)
   const { imagen } = (await req.json()) as { imagen?: Foto }
   const foto = parteFoto(imagen)
-  if (!foto) return json({ error: 'No se ha podido leer la foto.' }, 400)
-  const r = await gemini(env, SISTEMA_ETIQUETA, [foto, { text: 'Lee la tabla nutricional.' }], ESQUEMA_ETIQUETA)
+  if (!foto) return json({ error: tr('No se ha podido leer la foto.', "Couldn't read the photo.") }, 400)
+  const r = await gemini(env, tr, SISTEMA_ETIQUETA, [foto, { text: 'Lee la tabla nutricional.' }], ESQUEMA_ETIQUETA)
   if ('error' in r) return r.error
   const o = (r.ok ?? {}) as Record<string, unknown>
   const n = (k: string, max: number) =>
@@ -152,13 +168,13 @@ async function etiqueta(req: Request, env: Env): Promise<Response> {
     fat_100g: n('grasas', 100),
   }
   if (p.kcal_100g == null && p.protein_100g == null)
-    return json({ error: 'No veo la tabla nutricional. Haz la foto más cerca y con buena luz.' }, 422)
+    return json({ error: tr('No veo la tabla nutricional. Haz la foto más cerca y con buena luz.', "I can't see the nutrition table. Take the photo closer and in good light.") }, 422)
   return json(p)
 }
 
 /** Lee la ficha pública de un producto en S-kaupat (Finlandia), que lleva los datos del fabricante. */
-async function productoFinlandia(codigo: string): Promise<Response> {
-  if (!/^\d{8,14}$/.test(codigo)) return json({ error: 'Código no válido.' }, 400)
+async function productoFinlandia(tr: Tr, codigo: string): Promise<Response> {
+  if (!/^\d{8,14}$/.test(codigo)) return json({ error: tr('Código no válido.', 'Invalid barcode.') }, 400)
   let r: Response
   try {
     r = await fetch(`https://www.s-kaupat.fi/tuote/x/${codigo}`, {
@@ -166,18 +182,19 @@ async function productoFinlandia(codigo: string): Promise<Response> {
       signal: AbortSignal.timeout(6000),
     })
   } catch {
-    return json({ error: 'S-kaupat no responde.' }, 502)
+    return json({ error: tr('S-kaupat no responde.', "S-kaupat isn't responding.") }, 502)
   }
   if (r.status === 404) return json({ producto: null })
-  if (!r.ok) return json({ error: `S-kaupat no responde (${r.status}).` }, 502)
+  if (!r.ok) return json({ error: tr(`S-kaupat no responde (${r.status}).`, `S-kaupat isn't responding (${r.status}).`) }, 502)
   return json({ producto: leerFichaS(await r.text(), codigo) })
 }
 
 /** Solo lectura: reenvía GET /api/hevy/<ruta> a la API de Hevy con la clave guardada en el servidor. */
 async function hevy(req: Request, env: Env, ruta: string): Promise<Response> {
-  if (!env.HEVY_API_KEY) return json({ error: 'Falta la clave de Hevy en el servidor.' }, 503)
-  if (req.method !== 'GET') return json({ error: 'Solo lectura.' }, 405)
-  if (!/^[a-z0-9_\-/]+$/i.test(ruta)) return json({ error: 'Ruta no válida.' }, 400)
+  const tr = traductor(req)
+  if (!env.HEVY_API_KEY) return json({ error: tr('Falta la clave de Hevy en el servidor.', 'The Hevy key is missing on the server.') }, 503)
+  if (req.method !== 'GET') return json({ error: tr('Solo lectura.', 'Read-only.') }, 405)
+  if (!/^[a-z0-9_\-/]+$/i.test(ruta)) return json({ error: tr('Ruta no válida.', 'Invalid path.') }, 400)
   const url = new URL(`https://api.hevyapp.com/v1/${ruta}`)
   url.search = new URL(req.url).search
   const r = await fetch(url, { headers: { 'api-key': env.HEVY_API_KEY, accept: 'application/json' } })
@@ -189,11 +206,12 @@ export default {
     const url = new URL(req.url)
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req)
 
-    if (!(await usuario(req, env))) return json({ error: 'Inicia sesión.' }, 401)
+    const tr = traductor(req)
+    if (!(await usuario(req, env))) return json({ error: tr('Inicia sesión.', 'Please sign in.') }, 401)
     if (url.pathname === '/api/ia' && req.method === 'POST') return estimar(req, env)
     if (url.pathname === '/api/etiqueta' && req.method === 'POST') return etiqueta(req, env)
-    if (url.pathname.startsWith('/api/producto/')) return productoFinlandia(url.pathname.slice('/api/producto/'.length))
+    if (url.pathname.startsWith('/api/producto/')) return productoFinlandia(tr, url.pathname.slice('/api/producto/'.length))
     if (url.pathname.startsWith('/api/hevy/')) return hevy(req, env, url.pathname.slice('/api/hevy/'.length))
-    return json({ error: 'No existe.' }, 404)
+    return json({ error: tr('No existe.', 'Not found.') }, 404)
   },
 } satisfies ExportedHandler<Env>

@@ -6,7 +6,8 @@ import {
   corregirComidasDeAlimento,
   guardarAlimento,
 } from '../lib/datos'
-import { gramos, kcal, leerNumero } from '../lib/formato'
+import { gramos, kcal, leerNumero, textoNumero } from '../lib/formato'
+import { t, tn } from '../lib/idioma'
 import type { Alimento } from '../lib/tipos'
 import { useCarga } from '../lib/useCarga'
 import { Deslizable } from '../componentes/Deslizable'
@@ -16,18 +17,23 @@ import { Platos } from './Platos'
 
 const normalizar = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
+const avisoBorrar = (nombre: string, usos: number) =>
+  usos
+    ? tn(usos, '¿Borrar «{nombre}» de la despensa? Tu comida anterior se queda como está.', '¿Borrar «{nombre}» de la despensa? Tus {n} comidas anteriores se quedan como están.', { nombre })
+    : t('¿Borrar «{nombre}» de la despensa?', { nombre })
+
 export function Despensa({ version, onCambio }: { version: number; onCambio: () => void }) {
   const [vista, setVista] = useState<'alimentos' | 'platos'>('alimentos')
   return (
     <div className="pantalla">
       <div className="titulo-con-accion">
-        <h1 className="titulo">Despensa</h1>
-        <div className="segmentos" role="group" aria-label="Qué ver">
+        <h1 className="titulo">{t('Despensa')}</h1>
+        <div className="segmentos" role="group" aria-label={t('Qué ver')}>
           <button type="button" aria-pressed={vista === 'alimentos'} onClick={() => setVista('alimentos')}>
-            Alimentos
+            {t('Alimentos')}
           </button>
           <button type="button" aria-pressed={vista === 'platos'} onClick={() => setVista('platos')}>
-            Platos
+            {t('Platos')}
           </button>
         </div>
       </div>
@@ -46,9 +52,7 @@ function Alimentos({ version, onCambio }: { version: number; onCambio: () => voi
     setFallo(null)
     try {
       const usos = await contarComidasDeAlimento(a.id)
-      const aviso = usos
-        ? `¿Borrar «${a.name}» de la despensa? Tus ${usos} comidas anteriores se quedan como están.`
-        : `¿Borrar «${a.name}» de la despensa?`
+      const aviso = avisoBorrar(a.name, usos)
       if (!window.confirm(aviso)) return
       await borrarAlimento(a.id)
       onCambio()
@@ -65,9 +69,9 @@ function Alimentos({ version, onCambio }: { version: number; onCambio: () => voi
   return (
     <>
       <div className="titulo-con-accion">
-        <p className="fecha">{datos ? `${datos.length} alimentos · por 100 g` : ' '}</p>
+        <p className="fecha">{datos ? tn(datos.length, '{n} alimento · por 100 g', '{n} alimentos · por 100 g') : ' '}</p>
         <button type="button" className="boton-principal" onClick={() => setEditando('nuevo')}>
-          <Icono nombre="mas" tamano={18} /> Nuevo
+          <Icono nombre="mas" tamano={18} /> {t('Nuevo')}
         </button>
       </div>
 
@@ -75,16 +79,16 @@ function Alimentos({ version, onCambio }: { version: number; onCambio: () => voi
         <Icono nombre="buscar" tamano={18} />
         <input
           type="search"
-          placeholder="Buscar alimento"
-          aria-label="Buscar alimento"
+          placeholder={t('Buscar alimento')}
+          aria-label={t('Buscar alimento')}
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
       </label>
 
       {(error || fallo) && <p className="error" role="alert">{error ?? fallo}</p>}
-      {!datos && !error && <p className="cargando">Cargando…</p>}
-      {datos && lista.length === 0 && <p className="vacio">{busqueda ? `No hay ningún alimento con «${busqueda}».` : 'Tu despensa está vacía. Añade el primero con «Nuevo».'}</p>}
+      {!datos && !error && <p className="cargando">{t('Cargando…')}</p>}
+      {datos && lista.length === 0 && <p className="vacio">{busqueda ? t('No hay ningún alimento con «{q}».', { q: busqueda }) : t('Tu despensa está vacía. Añade el primero con «Nuevo».')}</p>}
 
       <ul className="filas tarjeta">
         {lista.map((a) => (
@@ -93,9 +97,9 @@ function Alimentos({ version, onCambio }: { version: number; onCambio: () => voi
               <span className="fila-texto">
                 <span className="fila-nombre">{a.name}</span>
                 <span className="fila-detalle">
-                  {kcal(a.kcal_100g)} kcal · {gramos(a.protein_100g)} g prot.
-                  {a.carbs_100g != null && ` · ${gramos(a.carbs_100g)} g carb.`}
-                  {a.fat_100g != null && ` · ${gramos(a.fat_100g)} g grasa`}
+                  {kcal(a.kcal_100g)} kcal · {t('{n} g prot.', { n: gramos(a.protein_100g) })}
+                  {a.carbs_100g != null && ` · ${t('{n} g carb.', { n: gramos(a.carbs_100g) })}`}
+                  {a.fat_100g != null && ` · ${t('{n} g grasa', { n: gramos(a.fat_100g) })}`}
                 </span>
               </span>
             </Deslizable>
@@ -117,7 +121,7 @@ function Alimentos({ version, onCambio }: { version: number; onCambio: () => voi
   )
 }
 
-const texto = (n: number | null) => (n == null ? '' : String(n).replace('.', ','))
+const texto = textoNumero
 
 function EditarAlimento({
   alimento,
@@ -157,8 +161,8 @@ function EditarAlimento({
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
-    if (!nombre.trim()) return setError('Ponle un nombre.')
-    if (valores.kcal_100g == null) return setError('Escribe las calorías por 100 g.')
+    if (!nombre.trim()) return setError(t('Ponle un nombre.'))
+    if (valores.kcal_100g == null) return setError(t('Escribe las calorías por 100 g.'))
     setGuardando(true)
     setError(null)
     try {
@@ -181,9 +185,7 @@ function EditarAlimento({
 
   async function borrar() {
     if (!alimento) return
-    const aviso = usos
-      ? `¿Borrar «${alimento.name}» de la despensa? Tus ${usos} comidas anteriores se quedan como están.`
-      : `¿Borrar «${alimento.name}» de la despensa?`
+    const aviso = avisoBorrar(alimento.name, usos)
     if (!window.confirm(aviso)) return
     setGuardando(true)
     try {
@@ -196,31 +198,31 @@ function EditarAlimento({
   }
 
   return (
-    <Hoja titulo={alimento ? 'Editar alimento' : 'Nuevo alimento'} onCerrar={onCerrar}>
+    <Hoja titulo={alimento ? t('Editar alimento') : t('Nuevo alimento')} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         <label className="campo">
-          <span>Nombre</span>
+          <span>{t('Nombre')}</span>
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus={!alimento} />
         </label>
-        <p className="fila-detalle">Valores por 100 g</p>
+        <p className="fila-detalle">{t('Valores por 100 g')}</p>
         <div className="campos-fila">
           <label className="campo">
-            <span>Calorías</span>
+            <span>{t('Calorías')}</span>
             <input inputMode="decimal" value={k} onChange={(e) => setK(e.target.value)} />
           </label>
           <label className="campo">
-            <span>Proteína (g)</span>
+            <span>{t('Proteína (g)')}</span>
             <input inputMode="decimal" value={p} onChange={(e) => setP(e.target.value)} />
           </label>
         </div>
         <div className="campos-fila">
           <label className="campo">
-            <span>Carbohidratos (g)</span>
-            <input inputMode="decimal" value={c} onChange={(e) => setC(e.target.value)} placeholder="Opcional" />
+            <span>{t('Carbohidratos (g)')}</span>
+            <input inputMode="decimal" value={c} onChange={(e) => setC(e.target.value)} placeholder={t('Opcional')} />
           </label>
           <label className="campo">
-            <span>Grasas (g)</span>
-            <input inputMode="decimal" value={f} onChange={(e) => setF(e.target.value)} placeholder="Opcional" />
+            <span>{t('Grasas (g)')}</span>
+            <input inputMode="decimal" value={f} onChange={(e) => setF(e.target.value)} placeholder={t('Opcional')} />
           </label>
         </div>
 
@@ -228,8 +230,8 @@ function EditarAlimento({
           <label className="casilla">
             <input type="checkbox" checked={corregir} onChange={(e) => setCorregir(e.target.checked)} />
             <span>
-              Corregir también mis {usos} {usos === 1 ? 'comida anterior' : 'comidas anteriores'} con este alimento
-              <small>Si no lo marcas, solo cambia a partir de ahora.</small>
+              {tn(usos, 'Corregir también mi comida anterior con este alimento', 'Corregir también mis {n} comidas anteriores con este alimento')}
+              <small>{t('Si no lo marcas, solo cambia a partir de ahora.')}</small>
             </span>
           </label>
         )}
@@ -239,11 +241,11 @@ function EditarAlimento({
         <div className="acciones">
           {alimento && (
             <button type="button" className="boton-peligro" onClick={borrar} disabled={guardando}>
-              Borrar
+              {t('Borrar')}
             </button>
           )}
           <button type="submit" className="boton-principal" disabled={guardando}>
-            {guardando ? 'Guardando…' : 'Guardar'}
+            {guardando ? t('Guardando…') : t('Guardar')}
           </button>
         </div>
       </form>

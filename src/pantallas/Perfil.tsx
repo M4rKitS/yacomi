@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { cargarObjetivos, guardarObjetivos } from '../lib/datos'
 import { empezarDeCero, hayAnterior, ponerEjemplo, recuperarAnterior } from '../lib/datosInvitado'
 import { leerNumero } from '../lib/formato'
+import { idioma, ponerIdioma, t } from '../lib/idioma'
 import type { Objetivos } from '../lib/tipos'
 import { useCarga } from '../lib/useCarga'
 
@@ -43,11 +44,11 @@ export function Perfil({
     setFallo(null)
     const o = Object.fromEntries(CAMPOS.map((c) => [c.clave, leerNumero(valores[c.clave] ?? '')])) as unknown as Objetivos
     if (o.kcal_min == null || o.kcal_max == null || o.protein_g == null)
-      return setFallo('Las calorías y la proteína son obligatorias.')
-    if (o.kcal_max < o.kcal_min) return setFallo('Las calorías máximas no pueden ser menores que las mínimas.')
+      return setFallo(t('Las calorías y la proteína son obligatorias.'))
+    if (o.kcal_max < o.kcal_min) return setFallo(t('Las calorías máximas no pueden ser menores que las mínimas.'))
     try {
       await guardarObjetivos({ ...o, kcal_min: Math.round(o.kcal_min), kcal_max: Math.round(o.kcal_max) })
-      setEstado('Guardado')
+      setEstado(t('Guardado'))
       onCambio()
     } catch (err) {
       setFallo((err as Error).message)
@@ -66,11 +67,11 @@ export function Perfil({
 
   return (
     <div className="pantalla">
-      <h1 className="titulo">Perfil</h1>
-      <p className="fecha">{email ?? 'Invitado'}</p>
+      <h1 className="titulo">{t('Perfil')}</h1>
+      <p className="fecha">{email ?? t('Invitado')}</p>
 
       <section className="tarjeta seccion">
-        <h2 className="subtitulo">Objetivos diarios</h2>
+        <h2 className="subtitulo">{t('Objetivos diarios')}</h2>
         {error && <p className="error" role="alert">{error}</p>}
         {datos && (
           <form className="formulario" onSubmit={guardar}>
@@ -78,12 +79,12 @@ export function Perfil({
               {CAMPOS.map((c) => (
                 <label key={c.clave} className="campo">
                   <span>
-                    {c.nombre} ({c.unidad})
+                    {t(c.nombre)} ({c.unidad})
                   </span>
                   <input
                     inputMode="decimal"
                     value={valores[c.clave] ?? ''}
-                    placeholder={c.opcional ? 'Opcional' : undefined}
+                    placeholder={c.opcional ? t('Opcional') : undefined}
                     onChange={(e) => setValores({ ...valores, [c.clave]: e.target.value })}
                   />
                 </label>
@@ -93,7 +94,7 @@ export function Perfil({
             <div className="acciones">
               <span className="ok" aria-live="polite">{estado}</span>
               <button type="submit" className="boton-principal">
-                Guardar objetivos
+                {t('Guardar objetivos')}
               </button>
             </div>
           </form>
@@ -102,39 +103,51 @@ export function Perfil({
 
       {email == null && (
         <section className="tarjeta seccion">
-          <h2 className="subtitulo">Datos de este dispositivo</h2>
+          <h2 className="subtitulo">{t('Datos de este dispositivo')}</h2>
           <p className="fila-detalle">
-            Lo que apuntes solo se guarda en este navegador. Si borras sus datos o cambias de móvil, se pierde.
+            {t('Lo que apuntes solo se guarda en este navegador. Si borras sus datos o cambias de móvil, se pierde.')}
           </p>
           <div className="botones-invitado">
             <button
               type="button"
               className="boton-secundario"
-              onClick={() => sustituir('Se quitará todo lo que hay en este dispositivo. ¿Empezar de cero? Podrás deshacerlo.', empezarDeCero)}
+              onClick={() => sustituir(t('Se quitará todo lo que hay en este dispositivo. ¿Empezar de cero? Podrás deshacerlo.'), empezarDeCero)}
             >
-              Empezar de cero
+              {t('Empezar de cero')}
             </button>
             <button
               type="button"
               className="boton-secundario"
-              onClick={() => sustituir('Se sustituirá lo que hay en este dispositivo. ¿Poner los datos de ejemplo? Podrás deshacerlo.', ponerEjemplo)}
+              onClick={() => sustituir(t('Se sustituirá lo que hay en este dispositivo. ¿Poner los datos de ejemplo? Podrás deshacerlo.'), ponerEjemplo)}
             >
-              Poner datos de ejemplo
+              {t('Poner datos de ejemplo')}
             </button>
           </div>
           {hayAnterior() && (
             <div className="deshacer-invitado">
-              <span>Tienes guardados los datos que había antes.</span>
+              <span>{t('Tienes guardados los datos que había antes.')}</span>
               <button type="button" className="boton-secundario" onClick={() => aplicar(recuperarAnterior)}>
-                Deshacer
+                {t('Deshacer')}
               </button>
             </div>
           )}
         </section>
       )}
 
+      <section className="tarjeta seccion">
+        <h2 className="subtitulo">{t('Idioma')}</h2>
+        <div className="segmentos" role="group" aria-label={t('Idioma')}>
+          <button type="button" lang="es" aria-pressed={idioma === 'es'} onClick={() => ponerIdioma('es')}>
+            Español
+          </button>
+          <button type="button" lang="en" aria-pressed={idioma === 'en'} onClick={() => ponerIdioma('en')}>
+            English
+          </button>
+        </div>
+      </section>
+
       <button type="button" className="boton-secundario" onClick={onSalir}>
-        {email == null ? 'Salir del modo invitado' : 'Cerrar sesión'}
+        {email == null ? t('Salir del modo invitado') : t('Cerrar sesión')}
       </button>
     </div>
   )

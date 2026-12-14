@@ -9,7 +9,8 @@ import {
   guardarMedida,
   guardarPeso,
 } from '../lib/datos'
-import { fechaCorta, gramos, hoyISO, kcal, leerNumero, sumarDias } from '../lib/formato'
+import { fechaCorta, gramos, hoyISO, kcal, leerNumero, sumarDias, textoNumero } from '../lib/formato'
+import { locale, t } from '../lib/idioma'
 import { esInvitado } from '../lib/invitado'
 import { calcularTendencia, ritmoPorCalorias, ritmoSemanal, semanasHastaObjetivo } from '../lib/tendencia'
 import type { Medida, Peso } from '../lib/tipos'
@@ -22,7 +23,7 @@ import { Hoja } from '../componentes/Hoja'
 import { Icono } from '../componentes/Icono'
 
 const conSigno = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${gramos(Math.abs(Math.round(n * 10) / 10))}`
-const fechaPrevista = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' })
+const fechaPrevista = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
 
 const MEDIDAS: { clave: keyof Omit<Medida, 'id' | 'measured_on'>; nombre: string }[] = [
   { clave: 'waist_cm', nombre: 'Cintura' },
@@ -51,8 +52,8 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
     }
   }
 
-  if (error) return <div className="pantalla"><h1 className="titulo">Progreso</h1><p className="error" role="alert">{error}</p></div>
-  if (!datos) return <div className="pantalla"><h1 className="titulo">Progreso</h1><p className="cargando">Cargando…</p></div>
+  if (error) return <div className="pantalla"><h1 className="titulo">{t('Progreso')}</h1><p className="error" role="alert">{error}</p></div>
+  if (!datos) return <div className="pantalla"><h1 className="titulo">{t('Progreso')}</h1><p className="cargando">{t('Cargando…')}</p></div>
 
   const [pesos, medidas, objetivos, resumen] = datos
   const puntos = calcularTendencia(pesos)
@@ -66,56 +67,56 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
   return (
     <div className="pantalla rejilla-progreso">
       <div className="titulo-con-accion columna-ancha">
-        <h1 className="titulo">Progreso</h1>
+        <h1 className="titulo">{t('Progreso')}</h1>
         <button type="button" className="boton-principal" onClick={() => setPesoAbierto('nuevo')}>
-          <Icono nombre="mas" tamano={18} /> Peso
+          <Icono nombre="mas" tamano={18} /> {t('Peso')}
         </button>
       </div>
       {fallo && <p className="error columna-ancha" role="alert">{fallo}</p>}
 
-      <section className="cifras columna-ancha" aria-label="Resumen">
+      <section className="cifras columna-ancha" aria-label={t('Resumen')}>
         <div className="tarjeta cifra">
-          <p className="macro-nombre">Tendencia</p>
+          <p className="macro-nombre">{t('Tendencia')}</p>
           <p className="cifra-valor">{ultimo ? `${gramos(ultimo.tendencia)} kg` : '—'}</p>
           <p className="macro-nota">
-            {puntos.length > 1 ? `${conSigno(ultimo!.tendencia - puntos[0].tendencia)} kg desde ${fechaCorta(puntos[0].dia)}` : 'Apunta más pesadas'}
+            {puntos.length > 1 ? t('{n} kg desde {dia}', { n: conSigno(ultimo!.tendencia - puntos[0].tendencia), dia: fechaCorta(puntos[0].dia) }) : t('Apunta más pesadas')}
           </p>
         </div>
         <div className="tarjeta cifra">
-          <p className="macro-nombre">Según tu báscula</p>
-          <p className="cifra-valor">{ritmo != null ? `${conSigno(ritmo)} kg/sem` : '—'}</p>
-          <p className="macro-nota">media de las últimas semanas</p>
+          <p className="macro-nombre">{t('Según tu báscula')}</p>
+          <p className="cifra-valor">{ritmo != null ? t('{n} kg/sem', { n: conSigno(ritmo) }) : '—'}</p>
+          <p className="macro-nota">{t('media de las últimas semanas')}</p>
         </div>
         <div className="tarjeta cifra">
-          <p className="macro-nombre">Según lo que comes</p>
-          <p className="cifra-valor">{porComida ? `${conSigno(porComida.kgSemana)} kg/sem` : '—'}</p>
+          <p className="macro-nombre">{t('Según lo que comes')}</p>
+          <p className="cifra-valor">{porComida ? t('{n} kg/sem', { n: conSigno(porComida.kgSemana) }) : '—'}</p>
           <p className="macro-nota">
             {porComida
-              ? `${kcal(porComida.media)} kcal de media en ${porComida.dias} días`
+              ? t('{k} kcal de media en {n} días', { k: kcal(porComida.media), n: porComida.dias })
               : objetivos.maintenance_kcal
-                ? 'faltan días apuntados'
-                : 'pon tu mantenimiento en Perfil'}
+                ? t('faltan días apuntados')
+                : t('pon tu mantenimiento en Perfil')}
           </p>
         </div>
         <div className="tarjeta cifra destacada">
-          <p className="macro-nombre">Objetivo</p>
+          <p className="macro-nombre">{t('Objetivo')}</p>
           <p className="cifra-valor">{meta ? `${gramos(meta)} kg` : '—'}</p>
           <p className="macro-nota">
             {!meta
-              ? 'ponlo en Perfil'
+              ? t('ponlo en Perfil')
               : llegada
-                ? `a este ritmo, hacia ${fechaPrevista.format(llegada)}`
+                ? t('a este ritmo, hacia {fecha}', { fecha: fechaPrevista.format(llegada) })
                 : ultimo
-                  ? `te faltan ${gramos(Math.abs(Math.round((ultimo.tendencia - meta) * 10) / 10))} kg`
+                  ? t('te faltan {n} kg', { n: gramos(Math.abs(Math.round((ultimo.tendencia - meta) * 10) / 10)) })
                   : ''}
           </p>
         </div>
       </section>
 
       <section className="tarjeta seccion">
-        <h2 className="subtitulo">Peso</h2>
+        <h2 className="subtitulo">{t('Peso')}</h2>
         {puntos.length === 0 ? (
-          <p className="vacio">Aún no has apuntado ningún peso.</p>
+          <p className="vacio">{t('Aún no has apuntado ningún peso.')}</p>
         ) : (
           <>
             <GraficaPeso puntos={puntos} objetivo={meta} />
@@ -125,7 +126,7 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
           {[...pesos].reverse().map((p) => (
             <li key={p.id}>
               <Deslizable
-                etiqueta={`Peso del ${fechaCorta(p.measured_on)}`}
+                etiqueta={t('Peso del {dia}', { dia: fechaCorta(p.measured_on) })}
                 onEditar={() => setPesoAbierto(p)}
                 onBorrar={() => quitar(() => borrarPeso(p.id))}
               >
@@ -145,12 +146,12 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
 
       <section className="tarjeta seccion">
         <div className="titulo-con-accion">
-          <h2 className="subtitulo">Medidas</h2>
+          <h2 className="subtitulo">{t('Medidas')}</h2>
           <button type="button" className="boton-secundario pequeno" onClick={() => setMedidaAbierta('nueva')}>
-            <Icono nombre="mas" tamano={16} /> Medidas
+            <Icono nombre="mas" tamano={16} /> {t('Medidas')}
           </button>
         </div>
-        {medidas.length === 0 && <p className="vacio">Aún no has apuntado medidas.</p>}
+        {medidas.length === 0 && <p className="vacio">{t('Aún no has apuntado medidas.')}</p>}
         {medidas.length > 0 && (
           <div className="medidas">
             {MEDIDAS.map(({ clave, nombre }) => {
@@ -158,7 +159,7 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
               const previa = medidas.slice(1).find((m) => m[clave] != null)?.[clave]
               return (
                 <div key={clave} className="medida">
-                  <p className="macro-nombre">{nombre}</p>
+                  <p className="macro-nombre">{t(nombre)}</p>
                   <p className="cifra-valor">{actual == null ? '—' : `${gramos(actual)} cm`}</p>
                   {actual != null && previa != null && <p className="macro-nota">{conSigno(actual - previa)} cm</p>}
                 </div>
@@ -170,7 +171,7 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
           {medidas.map((m) => (
             <li key={m.id}>
               <Deslizable
-                etiqueta={`Medidas del ${fechaCorta(m.measured_on)}`}
+                etiqueta={t('Medidas del {dia}', { dia: fechaCorta(m.measured_on) })}
                 onEditar={() => setMedidaAbierta(m)}
                 onBorrar={() => quitar(() => borrarMedida(m.id))}
               >
@@ -178,7 +179,7 @@ export function Progreso({ version, onCambio }: { version: number; onCambio: () 
                   <span className="fila-nombre">{fechaCorta(m.measured_on)}</span>
                   <span className="fila-detalle">
                     {MEDIDAS.filter((x) => m[x.clave] != null)
-                      .map((x) => `${x.nombre.toLowerCase()} ${gramos(m[x.clave])}`)
+                      .map((x) => `${t(x.nombre).toLowerCase()} ${gramos(m[x.clave])}`)
                       .join(' · ')}
                   </span>
                 </span>
@@ -225,14 +226,14 @@ function FormPeso({
   onGuardado: () => void
 }) {
   const [dia, setDia] = useState(peso?.measured_on ?? hoyISO())
-  const [kg, setKg] = useState(peso ? String(peso.weight_kg).replace('.', ',') : '')
+  const [kg, setKg] = useState(peso ? textoNumero(peso.weight_kg) : '')
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
     const n = leerNumero(kg)
-    if (!n || n < 20 || n > 400) return setError('Escribe un peso válido en kilos.')
+    if (!n || n < 20 || n > 400) return setError(t('Escribe un peso válido en kilos.'))
     setGuardando(true)
     try {
       if (peso && peso.measured_on !== dia) await borrarPeso(peso.id)
@@ -245,15 +246,15 @@ function FormPeso({
   }
 
   return (
-    <Hoja titulo={peso ? 'Editar peso' : 'Apuntar peso'} onCerrar={onCerrar}>
+    <Hoja titulo={peso ? t('Editar peso') : t('Apuntar peso')} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         <div className="campos-fila">
           <label className="campo">
-            <span>Día</span>
+            <span>{t('Día')}</span>
             <input type="date" value={dia} max={hoyISO()} onChange={(e) => setDia(e.target.value)} />
           </label>
           <label className="campo">
-            <span>Peso (kg)</span>
+            <span>{t('Peso (kg)')}</span>
             <input
               inputMode="decimal"
               value={kg}
@@ -263,10 +264,10 @@ function FormPeso({
             />
           </label>
         </div>
-        <p className="fila-detalle">Si ya hay un peso ese día, se sustituye.</p>
+        <p className="fila-detalle">{t('Si ya hay un peso ese día, se sustituye.')}</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="boton-principal ancho" disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Guardar'}
+          {guardando ? t('Guardando…') : t('Guardar')}
         </button>
       </form>
     </Hoja>
@@ -284,7 +285,7 @@ function FormMedida({
 }) {
   const [dia, setDia] = useState(medida?.measured_on ?? hoyISO())
   const [valores, setValores] = useState<Record<string, string>>(() =>
-    Object.fromEntries(MEDIDAS.map(({ clave }) => [clave, medida?.[clave] == null ? '' : String(medida[clave]).replace('.', ',')])),
+    Object.fromEntries(MEDIDAS.map(({ clave }) => [clave, medida?.[clave] == null ? '' : textoNumero(medida[clave])])),
   )
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
@@ -295,7 +296,7 @@ function FormMedida({
       (typeof MEDIDAS)[number]['clave'],
       number | null
     >
-    if (Object.values(leidos).every((v) => v == null)) return setError('Escribe al menos una medida.')
+    if (Object.values(leidos).every((v) => v == null)) return setError(t('Escribe al menos una medida.'))
     setGuardando(true)
     try {
       if (medida && medida.measured_on !== dia) await borrarMedida(medida.id)
@@ -308,20 +309,20 @@ function FormMedida({
   }
 
   return (
-    <Hoja titulo={medida ? 'Editar medidas' : 'Apuntar medidas'} onCerrar={onCerrar}>
+    <Hoja titulo={medida ? t('Editar medidas') : t('Apuntar medidas')} onCerrar={onCerrar}>
       <form className="formulario" onSubmit={guardar}>
         <label className="campo">
-          <span>Día</span>
+          <span>{t('Día')}</span>
           <input type="date" value={dia} max={hoyISO()} onChange={(e) => setDia(e.target.value)} />
         </label>
         <div className="campos-fila">
           {MEDIDAS.map(({ clave, nombre }) => (
             <label key={clave} className="campo">
-              <span>{nombre} (cm)</span>
+              <span>{t(nombre)} (cm)</span>
               <input
                 inputMode="decimal"
                 value={valores[clave]}
-                placeholder="Opcional"
+                placeholder={t('Opcional')}
                 onChange={(e) => setValores({ ...valores, [clave]: e.target.value })}
               />
             </label>
@@ -329,7 +330,7 @@ function FormMedida({
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="boton-principal ancho" disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Guardar'}
+          {guardando ? t('Guardando…') : t('Guardar')}
         </button>
       </form>
     </Hoja>

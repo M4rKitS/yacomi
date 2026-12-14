@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fechaCorta, fechaISO, gramos, hoyISO, sumarDias } from '../lib/formato'
 import { llamar } from '../lib/ia'
+import { t, tn } from '../lib/idioma'
 
 type Serie = { type?: string; weight_kg?: number | null; reps?: number | null }
 type Entreno = {
@@ -33,18 +34,18 @@ export function Entrenos() {
 
   return (
     <section className="tarjeta seccion">
-      <h2 className="subtitulo">Entrenos</h2>
+      <h2 className="subtitulo">{t('Entrenos')}</h2>
       {error && <p className="vacio">{error}</p>}
-      {!entrenos && !error && <p className="cargando">Cargando tus entrenos de Hevy…</p>}
-      {entrenos && entrenos.length === 0 && <p className="vacio">Aún no hay entrenos en Hevy.</p>}
+      {!entrenos && !error && <p className="cargando">{t('Cargando tus entrenos de Hevy…')}</p>}
+      {entrenos && entrenos.length === 0 && <p className="vacio">{t('Aún no hay entrenos en Hevy.')}</p>}
       {entrenos && entrenos.length > 0 && (
         <>
           <p className="fila-detalle">
             {semana.length === 0
-              ? 'Ningún entreno en los últimos 7 días'
-              : `${semana.length} ${semana.length === 1 ? 'entreno' : 'entrenos'} en los últimos 7 días · ${gramos(
-                  semana.reduce((s, e) => s + minutos(e), 0),
-                )} min`}
+              ? t('Ningún entreno en los últimos 7 días')
+              : tn(semana.length, '{n} entreno en los últimos 7 días · {min} min', '{n} entrenos en los últimos 7 días · {min} min', {
+                  min: gramos(semana.reduce((s, e) => s + minutos(e), 0)),
+                })}
           </p>
           <ul className="filas entrenos">
             {entrenos.map((e) => (
@@ -58,7 +59,7 @@ export function Entrenos() {
                   <span className="fila-texto">
                     <span className="fila-nombre">{e.title}</span>
                     <span className="fila-detalle">
-                      {fechaCorta(fechaISO(new Date(e.start_time)))} · {minutos(e)} min · {series(e)} series
+                      {fechaCorta(fechaISO(new Date(e.start_time)))} · {minutos(e)} min · {tn(series(e), '{n} serie', '{n} series')}
                     </span>
                   </span>
                   <span className="fila-kcal">{gramos(Math.round(volumen(e)))} kg</span>
@@ -72,7 +73,7 @@ export function Entrenos() {
                           <span>{x.title}</span>
                           <span className="fila-detalle">
                             {efectivas
-                              .map((z) => (z.weight_kg ? `${gramos(z.weight_kg)}×${z.reps ?? 0}` : z.reps ? `${z.reps} rep.` : '—'))
+                              .map((z) => (z.weight_kg ? `${gramos(z.weight_kg)}×${z.reps ?? 0}` : z.reps ? t('{n} rep.', { n: z.reps }) : '—'))
                               .join(' · ')}
                           </span>
                         </li>

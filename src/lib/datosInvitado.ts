@@ -1,5 +1,6 @@
 import { racion } from './calculos'
 import { crearEjemplo, type DatosInvitado } from './ejemplo'
+import { idioma, t } from './idioma'
 import type { Alimento, Comida, Medida, NuevaComida, Objetivos, Peso, Plato, ResumenDia } from './tipos'
 
 // Mismas funciones que datosNube.ts, pero guardando en este navegador
@@ -23,7 +24,12 @@ const VACIO = (): DatosInvitado => ({ objetivos: null, alimentos: [], comidas: [
 function leer(): DatosInvitado {
   try {
     const t = localStorage.getItem(CLAVE)
-    if (t) return { ...VACIO(), ...JSON.parse(t) }
+    if (t) {
+      const d: DatosInvitado = { ...VACIO(), ...JSON.parse(t) }
+      // Si nadie ha tocado los datos de ejemplo y se cambia de idioma, se rehacen en el idioma nuevo
+      if (d.tocado === false && d.idioma && d.idioma !== idioma) return guardar(crearEjemplo())
+      return d
+    }
   } catch {
     // sin almacenamiento o con datos rotos: se usa la copia en memoria
   }
@@ -171,7 +177,7 @@ export async function guardarAlimento(a: Omit<Alimento, 'id'> & { id?: string })
   const listo: Alimento = { ...a, id: a.id ?? nuevoId() }
   await cambiar((d) => {
     if (a.barcode && d.alimentos.some((x) => x.barcode === a.barcode && x.id !== listo.id))
-      throw new Error('Ya tienes otro alimento con ese código de barras.')
+      throw new Error(t('Ya tienes otro alimento con ese código de barras.'))
     d.alimentos = [...d.alimentos.filter((x) => x.id !== listo.id), listo]
   })
   return listo
@@ -180,7 +186,7 @@ export async function guardarAlimento(a: Omit<Alimento, 'id'> & { id?: string })
 export async function borrarAlimento(id: string) {
   await cambiar((d) => {
     if (d.platos.some((p) => p.items.some((i) => i.food_id === id)))
-      throw new Error('Este alimento está en algún plato. Quítalo del plato antes de borrarlo.')
+      throw new Error(t('Este alimento está en algún plato. Quítalo del plato antes de borrarlo.'))
     d.alimentos = d.alimentos.filter((a) => a.id !== id)
     d.comidas = d.comidas.map((c) => (c.food_id === id ? { ...c, food_id: null } : c))
   })

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { t } from '../lib/idioma'
 import { Icono } from './Icono'
 
 const ANCHO_BORRAR = 88
@@ -90,13 +91,13 @@ export function Deslizable({
     <div className={`desliza ${fondo}${desplazamiento === 0 && !arrastrando ? ' reposo' : ''}`}>
       <div className="desliza-fondo" aria-hidden={!abierto && desplazamiento === 0}>
         <span className="desliza-editar">
-          <Icono nombre="lapiz" tamano={20} /> Editar
+          <Icono nombre="lapiz" tamano={20} /> {t('Editar')}
         </span>
         <button
           type="button"
           className="desliza-borrar"
           tabIndex={abierto ? 0 : -1}
-          aria-label={`Borrar ${etiqueta}`}
+          aria-label={t('Borrar {nombre}', { nombre: etiqueta })}
           onClick={() => {
             setDesplazamiento(0)
             onBorrar()
@@ -120,7 +121,7 @@ export function Deslizable({
             onBorrar()
           }
         }}
-        aria-label={`${etiqueta}. Pulsa para editar; Suprimir para borrar`}
+        aria-label={t('{nombre}. Pulsa para editar; Suprimir para borrar', { nombre: etiqueta })}
       >
         {children}
       </button>

@@ -1,5 +1,6 @@
 import { calcularRacha, cargarComidasDe, cargarObjetivos, cargarResumen } from '../lib/datos'
 import { fechaLarga, sumarDias } from '../lib/formato'
+import { t, tn } from '../lib/idioma'
 import type { Categoria } from '../lib/tipos'
 import { useCarga } from '../lib/useCarga'
 import { Icono } from '../componentes/Icono'
@@ -36,22 +37,22 @@ export function Hoy({
         <header className="cabecera-hoy">
           <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="logo-cabecera" />
           {datos && datos.racha > 0 && (
-            <span className="racha" title="Días seguidos apuntando">
+            <span className="racha" title={t('Días seguidos apuntando')}>
               <Icono nombre="llama" tamano={16} />
-              {datos.racha} {datos.racha === 1 ? 'día' : 'días'}
+              {tn(datos.racha, '{n} día', '{n} días')}
             </span>
           )}
         </header>
         <p className="fecha">{fechaLarga(dia)}</p>
-        <h1 className="titulo">¿Ya comiste?</h1>
+        <h1 className="titulo">{t('¿Ya comiste?')}</h1>
         {error && <p className="error" role="alert">{error}</p>}
-        {!datos && !error && <p className="cargando">Cargando…</p>}
+        {!datos && !error && <p className="cargando">{t('Cargando…')}</p>}
         {datos && <Resumen comidas={datos.comidas} objetivos={datos.objetivos} />}
       </div>
 
       {datos && (
         <div className="columna-lista">
-          <h2 className="subtitulo">Comidas de hoy</h2>
+          <h2 className="subtitulo">{t('Comidas de hoy')}</h2>
           <ListaDia comidas={datos.comidas} onAnadir={onAnadir} onCambio={onCambio} />
         </div>
       )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { esInvitado, ponerInvitado } from './lib/invitado'
+import { enIngles, ponerIdioma, t } from './lib/idioma'
 import { supabase } from './lib/supabase'
 import { categoriaPorHora, hoyISO } from './lib/formato'
 import type { Categoria } from './lib/tipos'
@@ -50,7 +51,7 @@ export default function App() {
     return (
       <main className="pantalla-entrada">
         <img src="/marca/YaComi-logo-claro.svg" alt="YaComí" className="logo-entrada" />
-        <p className="lema">Tu diario de comidas</p>
+        <p className="lema">{t('Tu diario de comidas')}</p>
         <button type="button" className="boton-google" onClick={entrarConGoogle}>
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z" />
@@ -58,13 +59,16 @@ export default function App() {
             <path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
             <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z" />
           </svg>
-          Entrar con Google
+          {t('Entrar con Google')}
         </button>
         <button type="button" className="boton-secundario" onClick={() => cambiarInvitado(true)}>
-          Entrar como invitado
+          {t('Entrar como invitado')}
         </button>
-        <p className="nota-entrada">Sin cuenta y con datos de ejemplo. Lo que apuntes se queda en este dispositivo.</p>
+        <p className="nota-entrada">{t('Sin cuenta y con datos de ejemplo. Lo que apuntes se queda en este dispositivo.')}</p>
         {error && <p className="error" role="alert">{error}</p>}
+        <button type="button" className="enlace-idioma" onClick={() => ponerIdioma(enIngles ? 'es' : 'en')} lang={enIngles ? 'es' : 'en'}>
+          {enIngles ? 'Español' : 'English'}
+        </button>
       </main>
     )
   }
@@ -77,8 +81,8 @@ function errorDeEntrada(): string | null {
   const p = new URLSearchParams(`${window.location.search.slice(1)}&${window.location.hash.slice(1)}`)
   if (!p.get('error')) return null
   return /signup/i.test(`${p.get('error_code')} ${p.get('error_description')}`)
-    ? 'Esa cuenta de Google no tiene acceso. Puedes entrar como invitado.'
-    : 'No se ha podido entrar con Google. Prueba otra vez.'
+    ? t('Esa cuenta de Google no tiene acceso. Puedes entrar como invitado.')
+    : t('No se ha podido entrar con Google. Prueba otra vez.')
 }
 
 function leerHash(): { seccion: Seccion; dia: string | null } {
@@ -123,7 +127,7 @@ function Aplicacion({ email, onSalir }: { email: string | null; onSalir: () => v
     <div className="marco">
       <Nav actual={ruta.seccion} onIr={(s) => ir(s)} onAnadir={() => abrirAnadir()} />
       <main className="contenido">
-        {email == null && <p className="banda-invitado">Modo invitado · se guarda solo en este dispositivo</p>}
+        {email == null && <p className="banda-invitado">{t('Modo invitado · se guarda solo en este dispositivo')}</p>}
         {ruta.seccion === 'hoy' && (
           <Hoy dia={hoy} version={version} onAnadir={(c) => abrirAnadir(hoy, c)} onCambio={cambio} />
         )}

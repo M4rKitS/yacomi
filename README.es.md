@@ -37,7 +37,7 @@ La demo se abre en **modo invitado**: sin registrarte, con un mes de datos de ej
 - **Tus entrenos de Hevy** junto a tu alimentación (solo lectura).
 - **Platos y recetas** con totales al momento, racha diaria, medidas corporales y un botón de deshacer para cuando se te escapa el dedo.
 - **Diseñada primero para el móvil,** con menú lateral completo en el ordenador.
-- **En castellano e inglés.** Sigue el idioma del navegador y se cambia con las banderas de la pantalla Hoy. También cambian las fechas, los números, las respuestas de la IA y los datos de ejemplo.
+- **En castellano e inglés.** Sigue el idioma del navegador y se cambia con el interruptor de banderas de arriba en la pantalla Hoy. También cambian las fechas, los números, las respuestas de la IA y los datos de ejemplo.
 
 ## Capturas
 

@@ -37,7 +37,7 @@ The demo opens in **guest mode**: no sign-up, a month of made-up example data, a
 - **Workouts from Hevy** right next to your nutrition (read-only).
 - **Dishes and recipes** with live totals, a daily streak, body measurements and an undo button for when your thumb slips.
 - **Designed for the phone first,** with a full sidebar layout on desktop.
-- **In English and Spanish.** It follows your browser's language and you can switch it with the flags on the Today screen. Dates, numbers, the AI's answers and the example data change too.
+- **In English and Spanish.** It follows your browser's language and you can switch it with the flag switch at the top of the Today screen. Dates, numbers, the AI's answers and the example data change too.
 
 ## Screenshots
 

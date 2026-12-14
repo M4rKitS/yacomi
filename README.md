@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://yacomi.m4rkits.dev/invitado"><strong>Try the live demo →</strong></a>
+  <a href="https://yacomi.m4rkits.dev/invitado?lang=en"><strong>Try the live demo →</strong></a>
   &nbsp;·&nbsp;
   <a href="README.es.md">Leer en español</a>
 </p>
@@ -37,6 +37,7 @@ The demo opens in **guest mode**: no sign-up, a month of made-up example data, a
 - **Workouts from Hevy** right next to your nutrition (read-only).
 - **Dishes and recipes** with live totals, a daily streak, body measurements and an undo button for when your thumb slips.
 - **Designed for the phone first,** with a full sidebar layout on desktop.
+- **In English and Spanish.** It follows your browser's language and you can switch it in Profile. Dates, numbers, the AI's answers and the example data change too.
 
 ## Screenshots
 
@@ -116,7 +117,7 @@ Set your own domain and Supabase values in `wrangler.jsonc` first.
 src/
   pantallas/     screens: Today, Diary, Pantry, Dishes, Progress, Profile
   componentes/   sheets, charts, scanner, AI estimate, navigation
-  lib/           data layer (Supabase and guest), barcodes, trend maths
+  lib/           data layer (Supabase and guest), barcodes, trend maths, translations
 worker/          Cloudflare Worker: Gemini, S-kaupat and Hevy proxies
 supabase/        SQL migrations: schema, permissions, daily summary view
 public/marca/    brand kit: logo, icons, social image
@@ -124,4 +125,4 @@ public/marca/    brand kit: logo, icons, social image
 
 ## About
 
-Designed and built by **Marcos** ([@M4rKitS](https://github.com/M4rKitS)), from the first sketch and the brand to the code. The interface is in Spanish.
+Designed and built by **Marcos** ([@M4rKitS](https://github.com/M4rKitS)), from the first sketch and the brand to the code.

@@ -37,6 +37,7 @@ La demo se abre en **modo invitado**: sin registrarte, con un mes de datos de ej
 - **Tus entrenos de Hevy** junto a tu alimentación (solo lectura).
 - **Platos y recetas** con totales al momento, racha diaria, medidas corporales y un botón de deshacer para cuando se te escapa el dedo.
 - **Diseñada primero para el móvil,** con menú lateral completo en el ordenador.
+- **En castellano e inglés.** Sigue el idioma del navegador y se cambia en Perfil. También cambian las fechas, los números, las respuestas de la IA y los datos de ejemplo.
 
 ## Capturas
 
@@ -116,7 +117,7 @@ Antes, pon tu dominio y tus datos de Supabase en `wrangler.jsonc`.
 src/
   pantallas/     pantallas: Hoy, Diario, Despensa, Platos, Progreso, Perfil
   componentes/   hojas, gráficas, escáner, estimación con IA, navegación
-  lib/           capa de datos (Supabase e invitado), códigos de barras, cálculo de tendencia
+  lib/           capa de datos (Supabase e invitado), códigos de barras, cálculo de tendencia, traducciones
 worker/          Worker de Cloudflare: Gemini, S-kaupat y Hevy
 supabase/        migraciones SQL: esquema, permisos, vista de resumen diario
 public/marca/    kit de marca: logo, iconos, imagen para redes
